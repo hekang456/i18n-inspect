@@ -7,7 +7,7 @@ function Sidebar({ activeMenu, onMenuChange, collapsed, onToggleCollapse }) {
       <div className="sidebar-header">
         <div className="logo">
           <span className="logo-icon">🚀</span>
-          {!collapsed && <span className="logo-text">Admin Pro</span>}
+          {!collapsed && <span className="logo-text">最佳管理系统</span>}
         </div>
         <button className="collapse-btn" onClick={onToggleCollapse}>
           {collapsed ? '→' : '←'}
