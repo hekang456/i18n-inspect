@@ -63,7 +63,7 @@
 }
 
 .stat-change.positive {
-  color: #ff0000;
+  color: red;
 }
 
 .stat-change.negative {
