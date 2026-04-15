@@ -90,7 +90,7 @@ function ProductManagement() {
             )}
           </tbody>
         </table>
-        <div className="table-footer">共 {filtered.length} 条记录</div>
+        <div className="table-footer" style={{ textAlign: 'right' }}>共 {filtered.length} 条记录</div>
       </div>
     </div>
   )
