@@ -92,7 +92,7 @@ function UserManagement() {
                   <td className="text-secondary">{user.createdAt}</td>
                   <td>
                     <div className="action-group">
-                      <button className="btn btn-sm" onClick={() => toggleStatus(user.id)}>
+                      <button type="default" className="btn btn-sm" onClick={() => toggleStatus(user.id)}>
                         {user.status === 'active' ? '禁用' : '启用'}
                       </button>
                       <button className="btn btn-sm btn-danger" onClick={() => deleteUser(user.id)}>
