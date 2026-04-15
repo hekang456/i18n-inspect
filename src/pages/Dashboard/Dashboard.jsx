@@ -35,7 +35,7 @@ function Dashboard() {
                 <th>客户</th>
                 <th>金额</th>
                 <th>状态</th>
-                <th>下单日期</th>
+                <th>日期</th>
               </tr>
             </thead>
             <tbody>
