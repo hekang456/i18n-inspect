@@ -67,7 +67,7 @@
 }
 
 .stat-change.negative {
-  color: var(--danger-color);
+  color: blue;
 }
 
 .dashboard-sections {
