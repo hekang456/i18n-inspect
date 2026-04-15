@@ -63,7 +63,7 @@
 }
 
 .stat-change.positive {
-  color: var(--success-color);
+  color: red;
 }
 
 .stat-change.negative {
