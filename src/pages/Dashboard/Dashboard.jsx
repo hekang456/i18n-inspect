@@ -67,7 +67,7 @@ function Dashboard() {
               title={dashboardStats[3].label}
               value={dashboardStats[3].value}
               prefix={<EyeOutlined />}
-              styles={{ content: { color: '#cf1322' } }}
+              styles={{ content: { color: '#3f8600' } }}
             />
             <div style={{ color: '#cf1322', marginTop: 8 }}>{dashboardStats[3].change}</div>
           </Card>
