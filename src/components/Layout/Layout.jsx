@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Layout, Menu, theme } from 'antd'
+import { Layout, Menu, theme, Drawer } from 'antd'
 import {
   DashboardOutlined,
   UserOutlined,
@@ -29,9 +29,18 @@ const iconMap = {
 
 function AntLayout({ children, activeMenu, onMenuChange }) {
   const [collapsed, setCollapsed] = useState(false)
+  const [drawerVisible, setDrawerVisible] = useState(false)
   const {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken()
+
+  const showDrawer = () => {
+    setDrawerVisible(true)
+  }
+
+  const closeDrawer = () => {
+    setDrawerVisible(false)
+  }
 
   const menuItemsWithIcons = menuItems.map(item => ({
     key: item.id,
@@ -91,7 +100,7 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
             </h2>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, color: 'white' }}>
-            <BellOutlined style={{ fontSize: 18, cursor: 'pointer' }} />
+            <BellOutlined style={{ fontSize: 18, cursor: 'pointer' }} onClick={showDrawer} />
             <MailOutlined style={{ fontSize: 18, cursor: 'pointer' }} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <UserIcon style={{ fontSize: 24 }} />
@@ -99,6 +108,16 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
             </div>
           </div>
         </Header>
+        <Drawer
+          title="通知"
+          placement="right"
+          closable={true}
+          onClose={closeDrawer}
+          open={drawerVisible}
+          width={320}
+        >
+          {/* Content will be added here */}
+        </Drawer>
         <Content
           style={{
             margin: '24px 16px',
