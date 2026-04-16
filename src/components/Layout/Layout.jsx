@@ -114,7 +114,7 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
           closable={true}
           onClose={closeDrawer}
           open={drawerVisible}
-          width={320}
+          width={480}
         >
           {/* Content will be added here */}
         </Drawer>
