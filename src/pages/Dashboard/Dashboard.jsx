@@ -20,7 +20,7 @@ function Dashboard() {
         return <Tag color={color}>{status}</Tag>
       },
     },
-    { title: '日期', dataIndex: 'date', key: 'date' },
+    { title: '日期', dataIndex: 'date', key: 'date', render: (date) => date.replace(/-/g, '/') },
   ]
 
   const lowStockProducts = mockProducts.filter(p => p.stock < 60)
