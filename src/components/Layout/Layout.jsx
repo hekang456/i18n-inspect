@@ -84,7 +84,7 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
             >
               {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             </button>
-            <h2 style={{ margin: 0, fontSize: 18, color: 'white' }}>
+            <h2 style={{ margin: 0, fontSize: 18, color: '#00ff00' }}>
               {menuItems.find(item => item.id === activeMenu)?.label || '仪表盘'}
             </h2>
           </div>
