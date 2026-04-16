@@ -78,7 +78,7 @@ export const mockOrders = [
 
 export const dashboardStats = [
   { label: '总用户数', value: '567', change: '+12%', positive: true, icon: '👥' },
-  { label: '今日订单', value: '改成蓝色', change: '+5%', positive: true, icon: '📋' },
+  { label: '今日订单', value: '103', change: '+5%', positive: true, icon: '📋' },
   { label: '销售额', value: '¥12,345', change: '+18%', positive: true, icon: '💰' },
   { label: '访问量', value: '10000', change: '-3%', positive: false, icon: '👁️' },
 ]
