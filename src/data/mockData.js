@@ -1,19 +1,61 @@
 export const menuItems = [
-  { id: 'dashboard', label: '仪表盘', icon: '📊' },
-  { id: 'users', label: '用户管理', icon: '👥' },
-  { id: 'products', label: '产品管理', icon: '📦' },
-  { id: 'orders', label: '订单管理', icon: '📋' },
-  { id: 'analytics', label: '数据分析', icon: '📈' },
-  { id: 'settings', label: '系统设置', icon: '⚙️' },
+  { id: 'dashboard', label: '仪表盘', icon: 'DashboardOutlined' },
+  { id: 'users', label: '用户管理', icon: 'UserOutlined' },
+  { id: 'products', label: '产品管理', icon: 'ShoppingOutlined' },
+  { id: 'orders', label: '订单管理', icon: 'FileTextOutlined' },
+  { id: 'analytics', label: '数据分析', icon: 'BarChartOutlined' },
+  { id: 'settings', label: '系统设置', icon: 'SettingOutlined' },
 ]
 
 export const mockUsers = [
-  { id: 1, name: '张三', email: 'zhangsan@example.com', role: '管理员', status: 'active', createdAt: '2024-01-01' },
-  { id: 2, name: '李四', email: 'lisi@example.com', role: '编辑', status: 'active', createdAt: '2024-01-05' },
-  { id: 3, name: '王五', email: 'wangwu@example.com', role: '用户', status: 'inactive', createdAt: '2024-01-08' },
-  { id: 4, name: '赵六', email: 'zhaoliu@example.com', role: '用户', status: 'active', createdAt: '2024-01-10' },
-  { id: 5, name: '钱七', email: 'qianqi@example.com', role: '编辑', status: 'active', createdAt: '2024-01-12' },
-  { id: 6, name: '孙八', email: 'sunba@example.com', role: '用户', status: 'inactive', createdAt: 'wait' },
+  {
+    id: 1,
+    name: '张三',
+    email: 'zhangsan@example.com',
+    role: '管理员',
+    status: 'active',
+    createdAt: '2024-01-01',
+  },
+  {
+    id: 2,
+    name: '李四',
+    email: 'lisi@example.com',
+    role: '编辑',
+    status: 'active',
+    createdAt: '2024-01-05',
+  },
+  {
+    id: 3,
+    name: '王五',
+    email: 'wangwu@example.com',
+    role: '用户',
+    status: 'inactive',
+    createdAt: '2024-01-08',
+  },
+  {
+    id: 4,
+    name: '赵六',
+    email: 'zhaoliu@example.com',
+    role: '用户',
+    status: 'active',
+    createdAt: '2024-01-10',
+  },
+  {
+    id: 5,
+    name: '钱七',
+    email: 'qianqi@example.com',
+    role: '编辑',
+    status: 'active',
+    createdAt: '2024-01-12',
+  },
+  {
+    id: 6,
+    name: '孙八',
+    email: 'sunba@example.com',
+    role: '用户',
+    status: 'inactive',
+    createdAt: 'wait',
+  },
 ]
 
 export const mockProducts = [

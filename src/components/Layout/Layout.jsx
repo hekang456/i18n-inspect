@@ -1,27 +1,104 @@
 import { useState } from 'react'
-import Sidebar from '../Sidebar/Sidebar'
-import Header from '../Header/Header'
-import './Layout.css'
+import { Layout, Menu, theme } from 'antd'
+import { 
+  DashboardOutlined,
+  UserOutlined,
+  ShoppingOutlined,
+  FileTextOutlined,
+  BarChartOutlined,
+  SettingOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  BellOutlined,
+  MailOutlined,
+  UserOutlined as UserIcon
+} from '@ant-design/icons'
+import { menuItems } from '../../data/mockData'
 
-function Layout({ children, activeMenu, onMenuChange }) {
+const { Header, Sider, Content } = Layout
+
+const iconMap = {
+  DashboardOutlined: <DashboardOutlined />,
+  UserOutlined: <UserOutlined />,
+  ShoppingOutlined: <ShoppingOutlined />,
+  FileTextOutlined: <FileTextOutlined />,
+  BarChartOutlined: <BarChartOutlined />,
+  SettingOutlined: <SettingOutlined />,
+}
+
+function AntLayout({ children, activeMenu, onMenuChange }) {
   const [collapsed, setCollapsed] = useState(false)
+  const {
+    token: { colorBgContainer, borderRadiusLG },
+  } = theme.useToken()
+
+  const menuItemsWithIcons = menuItems.map(item => ({
+    key: item.id,
+    icon: iconMap[item.icon],
+    label: item.label,
+  }))
 
   return (
-    <div className="admin-layout">
-      <Sidebar
-        activeMenu={activeMenu}
-        onMenuChange={onMenuChange}
+    <Layout style={{ minHeight: '100vh' }}>
+      <Sider
+        trigger={null}
+        collapsible
         collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed(prev => !prev)}
-      />
-      <main className={`main-content ${collapsed ? 'sidebar-collapsed' : ''}`}>
-        <Header activeMenu={activeMenu} />
-        <div className="content-area">
-          {children}
+        theme="dark"
+      >
+        <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {collapsed ? (
+            <span style={{ color: 'white', fontSize: 20 }}>🚀</span>
+          ) : (
+            <span style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>Admin Pro</span>
+          )}
         </div>
-      </main>
-    </div>
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[activeMenu]}
+          items={menuItemsWithIcons}
+          onClick={({ key }) => onMenuChange(key)}
+        />
+      </Sider>
+      <Layout>
+        <Header style={{ padding: '0 24px', background: colorBgContainer, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <button
+              type="text"
+              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              onClick={() => setCollapsed(!collapsed)}
+              style={{ fontSize: '16px', width: 64, height: 64 }}
+            >
+              {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            </button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>
+              {menuItems.find(item => item.id === activeMenu)?.label || '仪表盘'}
+            </h2>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <BellOutlined style={{ fontSize: 18, cursor: 'pointer' }} />
+            <MailOutlined style={{ fontSize: 18, cursor: 'pointer' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <UserIcon style={{ fontSize: 24 }} />
+              <span>管理员</span>
+            </div>
+          </div>
+        </Header>
+        <Content
+          style={{
+            margin: '24px 16px',
+            padding: 24,
+            minHeight: 280,
+            background: colorBgContainer,
+            borderRadius: borderRadiusLG,
+          }}
+        >
+          {children}
+        </Content>
+      </Layout>
+    </Layout>
   )
 }
 
-export default Layout
+export default AntLayout

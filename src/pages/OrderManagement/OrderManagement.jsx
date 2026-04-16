@@ -1,5 +1,10 @@
 import { useState } from 'react'
+import { Table, Button, Input, Space, Tag, Select, Radio, Divider } from 'antd'
+import { SearchOutlined, DownloadOutlined, EyeOutlined, CheckOutlined } from '@ant-design/icons'
 import { mockOrders } from '../../data/mockData'
+
+const { Option } = Select
+const { Group: RadioGroup } = Radio
 
 const statusList = ['全部', '已完成', '处理中', '待发货', '已取消']
 
@@ -20,85 +25,122 @@ function OrderManagement() {
     )
   }
 
-  return (
-    <div className="page-content">
-      <div className="page-header">
-        <h2>订单管理</h2>
-        <button className="btn">导出订单</button>
-      </div>
+  const getStatusColor = (status) => {
+    switch (status) {
+      case '已完成': return 'success'
+      case '处理中': return 'processing'
+      case '待发货': return 'warning'
+      case '已取消': return 'error'
+      default: return 'default'
+    }
+  }
 
-      <div className="toolbar">
-        <input
-          className="search-input"
-          type="text"
-          placeholder="搜索订单号/客户名..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
-        <div className="filter-tabs">
-          {statusList.map(s => (
-            <button
-              key={s}
-              className={`filter-tab ${filterStatus === s ? 'active' : ''}`}
-              onClick={() => setFilterStatus(s)}
+  const columns = [
+    {
+      title: '订单号',
+      dataIndex: 'id',
+      key: 'id',
+      render: (id) => <span style={{ fontFamily: 'monospace' }}>{id}</span>,
+    },
+    {
+      title: '客户',
+      dataIndex: 'customer',
+      key: 'customer',
+    },
+    {
+      title: '商品数',
+      dataIndex: 'items',
+      key: 'items',
+      render: (items) => `${items} 件`,
+    },
+    {
+      title: '总金额',
+      dataIndex: 'total',
+      key: 'total',
+      render: (total) => `¥${total.toLocaleString()}`,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status) => (
+        <Tag color={getStatusColor(status)}>{status}</Tag>
+      ),
+    },
+    {
+      title: '日期',
+      dataIndex: 'date',
+      key: 'date',
+    },
+    {
+      title: '操作',
+      key: 'action',
+      render: (_, record) => (
+        <Space size="small">
+          <Button type="text" icon={<EyeOutlined />}>
+            查看
+          </Button>
+          {record.status === '处理中' && (
+            <Button 
+              type="text" 
+              icon={<CheckOutlined />}
+              onClick={() => updateStatus(record.id, '待发货')}
             >
-              {s}
-            </button>
+              确认
+            </Button>
+          )}
+          {record.status === '待发货' && (
+            <Button 
+              type="text" 
+              icon={<CheckOutlined />}
+              onClick={() => updateStatus(record.id, '已完成')}
+            >
+              发货
+            </Button>
+          )}
+        </Space>
+      ),
+    },
+  ]
+
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+        <h2 style={{ margin: 0 }}>订单管理</h2>
+        <Button icon={<DownloadOutlined />}>
+          导出订单
+        </Button>
+      </div>
+      
+      <div style={{ display: 'flex', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
+        <Input
+          placeholder="搜索订单号/客户名..."
+          prefix={<SearchOutlined />}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{ width: 300 }}
+        />
+        <RadioGroup 
+          value={filterStatus} 
+          onChange={(e) => setFilterStatus(e.target.value)}
+        >
+          {statusList.map(s => (
+            <Radio.Button key={s} value={s}>{s}</Radio.Button>
           ))}
-        </div>
+        </RadioGroup>
       </div>
 
-      <div className="table-container">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>订单号</th>
-              <th>客户</th>
-              <th>商品数</th>
-              <th>总金额</th>
-              <th>状态</th>
-              <th>日期</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="empty-row">暂无数据</td>
-              </tr>
-            ) : (
-              filtered.map(order => (
-                <tr key={order.id}>
-                  <td className="font-mono">{order.id}</td>
-                  <td className="font-medium">{order.customer}</td>
-                  <td className="text-secondary">{order.items} 件</td>
-                  <td className="font-medium">¥{order.total.toLocaleString()}</td>
-                  <td>
-                    <span className={`status-badge status-${order.status}`}>{order.status}</span>
-                  </td>
-                  <td className="text-secondary">{order.date}</td>
-                  <td>
-                    <div className="action-group">
-                      <button className="btn btn-sm">查看</button>
-                      {order.status === '处理中' && (
-                        <button className="btn btn-sm btn-success" onClick={() => updateStatus(order.id, '待发货')}>
-                          确认
-                        </button>
-                      )}
-                      {order.status === '待发货' && (
-                        <button className="btn btn-sm btn-success" onClick={() => updateStatus(order.id, '已完成')}>
-                          发货
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-        <div className="table-footer">共 {filtered.length} 条记录</div>
-      </div>
+      <Table
+        columns={columns}
+        dataSource={filtered}
+        rowKey="id"
+        pagination={{
+          total: filtered.length,
+          showSizeChanger: true,
+          showQuickJumper: true,
+          showTotal: (total) => `共 ${total} 条记录`,
+        }}
+      />
     </div>
   )
 }

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Table, Button, Input, Space, Tag, Popconfirm, Progress } from 'antd'
+import { SearchOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { mockProducts } from '../../data/mockData'
 
 function ProductManagement() {
@@ -23,75 +25,113 @@ function ProductManagement() {
     setProducts(prev => prev.filter(p => p.id !== id))
   }
 
-  return (
-    <div className="page-content">
-      <div className="page-header">
-        <h2>产品管理</h2>
-        <button className="btn btn-primary">+ 添加产品</button>
-      </div>
+  const columns = [
+    {
+      title: 'ID',
+      dataIndex: 'id',
+      key: 'id',
+      render: (id) => `#${id}`,
+    },
+    {
+      title: '产品名称',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: '分类',
+      dataIndex: 'category',
+      key: 'category',
+    },
+    {
+      title: '价格',
+      dataIndex: 'price',
+      key: 'price',
+      render: (price) => `¥${price.toLocaleString()}`,
+    },
+    {
+      title: '库存',
+      dataIndex: 'stock',
+      key: 'stock',
+      render: (stock) => (
+        <div>
+          <Progress
+            percent={Math.min((stock / 100) * 100, 100)}
+            size="small"
+            strokeColor={stock < 40 ? '#ff4d4f' : stock < 60 ? '#faad14' : '#52c41a'}
+            style={{ width: 80 }}
+          />
+          <span style={{ marginLeft: 8, color: stock < 40 ? '#ff4d4f' : 'inherit' }}>
+            {stock}
+          </span>
+        </div>
+      ),
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status) => (
+        <Tag color={status === 'active' ? 'success' : 'default'}>
+          {status === 'active' ? '上架' : '下架'}
+        </Tag>
+      ),
+    },
+    {
+      title: '操作',
+      key: 'action',
+      render: (_, record) => (
+        <Space size="small">
+          <Button
+            type="text"
+            onClick={() => toggleStatus(record.id)}
+          >
+            {record.status === 'active' ? '下架' : '上架'}
+          </Button>
+          <Popconfirm
+            title="确定要删除这个产品吗？"
+            onConfirm={() => deleteProduct(record.id)}
+            okText="确定"
+            cancelText="取消"
+          >
+            <Button type="text" danger icon={<DeleteOutlined />}>
+              删除
+            </Button>
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ]
 
-      <div className="toolbar">
-        <input
-          className="search-input"
-          type="text"
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+        <h2 style={{ margin: 0 }}>产品管理</h2>
+        <Button type="primary" icon={<PlusOutlined />}>
+          + 添加产品
+        </Button>
+      </div>
+      
+      <div style={{ marginBottom: 16 }}>
+        <Input
           placeholder="搜索产品名称/分类..."
+          prefix={<SearchOutlined />}
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{ width: 300 }}
         />
       </div>
 
-      <div className="table-container">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>产品名称</th>
-              <th>分类</th>
-              <th>价格</th>
-              <th>库存</th>
-              <th>状态</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="empty-row">暂无数据</td>
-              </tr>
-            ) : (
-              filtered.map(product => (
-                <tr key={product.id}>
-                  <td className="text-secondary">#{product.id}</td>
-                  <td className="font-medium">{product.name}</td>
-                  <td className="text-secondary">{product.category}</td>
-                  <td className="font-medium">¥{product.price.toLocaleString()}</td>
-                  <td>
-                    <span className={product.stock < 40 ? 'text-danger' : ''}>
-                      {product.stock}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={`status-badge status-${product.status}`}>
-                      {product.status === 'active' ? '上架' : '下架'}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="action-group">
-                      <button className="btn btn-sm" onClick={() => toggleStatus(product.id)}>
-                        {product.status === 'active' ? '下架' : '上架'}
-                      </button>
-                      <button className="btn btn-sm btn-danger" onClick={() => deleteProduct(product.id)}>
-                        删除
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-        <div className="table-footer" style={{ textAlign: 'right' }}>共 {filtered.length} 条记录</div>
-      </div>
+      <Table
+        columns={columns}
+        dataSource={filtered}
+        rowKey="id"
+        pagination={{
+          total: filtered.length,
+          showSizeChanger: true,
+          showQuickJumper: true,
+          showTotal: (total) => `共 ${total} 条记录`,
+        }}
+      />
     </div>
   )
 }

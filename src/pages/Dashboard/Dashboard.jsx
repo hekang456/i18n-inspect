@@ -1,80 +1,120 @@
+import { Row, Col, Card, Statistic, Table, Tag, Progress } from 'antd'
+import { UserOutlined, ShoppingOutlined, DollarOutlined, EyeOutlined } from '@ant-design/icons'
 import { dashboardStats, mockOrders, mockProducts } from '../../data/mockData'
-import './Dashboard.css'
-
-function StatCard({ stat }) {
-  return (
-    <div className="stat-card">
-      <div className="stat-icon">{stat.icon}</div>
-      <div className="stat-info">
-        <p className="stat-label">{stat.label}</p>
-        <p className="stat-value">{stat.value}</p>
-        <span className={`stat-change ${stat.positive ? 'positive' : 'negative'}`}>
-          {stat.change}
-        </span>
-      </div>
-    </div>
-  )
-}
 
 function Dashboard() {
+  const orderColumns = [
+    { title: '订单号', dataIndex: 'id', key: 'id' },
+    { title: '客户', dataIndex: 'customer', key: 'customer' },
+    { title: '金额', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      render: status => {
+        let color = 'default'
+        if (status === '已完成') color = 'green'
+        if (status === '处理中') color = 'blue'
+        if (status === '待处理') color = 'orange'
+        if (status === '已取消') color = 'red'
+        return <Tag color={color}>{status}</Tag>
+      },
+    },
+    { title: '日期', dataIndex: 'date', key: 'date' },
+  ]
+
+  const lowStockProducts = mockProducts.filter(p => p.stock < 60)
+
   return (
-    <div className="dashboard">
-      <div className="stats-grid">
-        {dashboardStats.map((stat, index) => (
-          <StatCard key={index} stat={stat} />
-        ))}
-      </div>
+    <div>
+      <Row gutter={16} style={{ marginBottom: 24 }}>
+        <Col span={6}>
+          <Card>
+            <Statistic
+              title={dashboardStats[0].label}
+              value={dashboardStats[0].value}
+              prefix={<UserOutlined />}
+              styles={{ content: { color: '#3f8600' } }}
+            />
+            <div style={{ color: '#3f8600', marginTop: 8 }}>{dashboardStats[0].change}</div>
+          </Card>
+        </Col>
+        <Col span={6}>
+          <Card>
+            <Statistic
+              title={dashboardStats[1].label}
+              value={dashboardStats[1].value}
+              prefix={<ShoppingOutlined />}
+              styles={{ content: { color: '#3f8600' } }}
+            />
+            <div style={{ color: '#3f8600', marginTop: 8 }}>{dashboardStats[1].change}</div>
+          </Card>
+        </Col>
+        <Col span={6}>
+          <Card>
+            <Statistic
+              title={dashboardStats[2].label}
+              value={dashboardStats[2].value}
+              prefix={<DollarOutlined />}
+              styles={{ content: { color: '#3f8600' } }}
+            />
+            <div style={{ color: '#3f8600', marginTop: 8 }}>{dashboardStats[2].change}</div>
+          </Card>
+        </Col>
+        <Col span={6}>
+          <Card>
+            <Statistic
+              title={dashboardStats[3].label}
+              value={dashboardStats[3].value}
+              prefix={<EyeOutlined />}
+              styles={{ content: { color: '#cf1322' } }}
+            />
+            <div style={{ color: '#cf1322', marginTop: 8 }}>{dashboardStats[3].change}</div>
+          </Card>
+        </Col>
+      </Row>
 
-      <div className="dashboard-sections">
-        <div className="section-card">
-          <h3>最近订单</h3>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>订单号</th>
-                <th>客户</th>
-                <th>金额</th>
-                <th>状态</th>
-                <th>日期</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockOrders.slice(0, 5).map(order => (
-                <tr key={order.id}>
-                  <td className="font-mono">{order.id}</td>
-                  <td>{order.customer}</td>
-                  <td>¥{order.total.toLocaleString()}</td>
-                  <td>
-                    <span className={`status-badge status-${order.status}`}>{order.status}</span>
-                  </td>
-                  <td className="text-secondary">{order.date}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="section-card">
-          <h3>库存预警</h3>
-          <div className="stock-list">
-            {mockProducts
-              .filter(p => p.stock < 60)
-              .map(product => (
-                <div key={product.id} className="stock-item">
-                  <div className="stock-item-info">
-                    <span className="stock-name">{product.name}</span>
-                    <span className="stock-category">{product.category}</span>
-                  </div>
-                  <div className="stock-count">
-                    <span className={`stock-badge ${product.stock < 40 ? 'low' : 'medium'}`}>
-                      {product.stock} 件
-                    </span>
-                  </div>
+      <Row gutter={16}>
+        <Col span={16}>
+          <Card title="最近订单" style={{ height: '100%' }}>
+            <Table
+              columns={orderColumns}
+              dataSource={mockOrders.slice(0, 5)}
+              pagination={false}
+              rowKey="id"
+            />
+          </Card>
+        </Col>
+        <Col span={8}>
+          <Card title="库存预警">
+            {lowStockProducts.map(item => (
+              <div
+                key={item.id}
+                style={{
+                  marginBottom: 16,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 500 }}>{item.name}</div>
+                  <div style={{ fontSize: 12, color: '#888' }}>{item.category}</div>
                 </div>
-              ))}
-          </div>
-        </div>
-      </div>
+                <div style={{ textAlign: 'right' }}>
+                  <Progress
+                    percent={Math.min((item.stock / 100) * 100, 100)}
+                    size="small"
+                    showInfo={false}
+                    strokeColor={item.stock < 40 ? '#ff4d4f' : '#faad14'}
+                  />
+                  <div style={{ marginTop: 4, fontSize: 12 }}>{item.stock} 件</div>
+                </div>
+              </div>
+            ))}
+          </Card>
+        </Col>
+      </Row>
     </div>
   )
 }

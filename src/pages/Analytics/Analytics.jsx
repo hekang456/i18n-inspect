@@ -1,4 +1,5 @@
-import './Analytics.css'
+import { Row, Col, Card, Statistic, Progress } from 'antd'
+import { ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
 
 const salesData = [
   { month: '1月', value: 65 },
@@ -18,71 +19,81 @@ const trafficSources = [
 ]
 
 const summaryStats = [
-  { label: '总销售额', value: '¥ 128,450', sub: '较上月 +15.2%' },
-  { label: '总订单数', value: '1,284', sub: '较上月 +8.6%' },
-  { label: '客单价', value: '¥ 100.04', sub: '较上月 +6.1%' },
-  { label: '退款率', value: '1.8%', sub: '较上月 -0.3%' },
+  { label: '总销售额', value: '¥ 128,450', sub: '+15.2%', positive: true },
+  { label: '总订单数', value: '1,284', sub: '+8.6%', positive: true },
+  { label: '客单价', value: '¥ 100.04', sub: '+6.1%', positive: true },
+  { label: '退款率', value: '1.8%', sub: '-0.3%', positive: false },
 ]
 
 function Analytics() {
   const maxValue = Math.max(...salesData.map(d => d.value))
 
   return (
-    <div className="analytics-page">
-      <div className="analytics-summary">
+    <div>
+      <Row gutter={16} style={{ marginBottom: 24 }}>
         {summaryStats.map((stat, i) => (
-          <div key={i} className="summary-card">
-            <p className="summary-label">{stat.label}</p>
-            <p className="summary-value">{stat.value}</p>
-            <p className="summary-sub">{stat.sub}</p>
-          </div>
+          <Col span={6} key={i}>
+            <Card>
+              <Statistic
+                title={stat.label}
+                value={stat.value}
+                valueStyle={{ color: '#3f8600' }}
+                suffix={
+                  <span style={{ fontSize: 14, color: stat.positive ? '#3f8600' : '#cf1322' }}>
+                    {stat.positive ? <ArrowUpOutlined /> : <ArrowDownOutlined />} {stat.sub}
+                  </span>
+                }
+              />
+            </Card>
+          </Col>
         ))}
-      </div>
+      </Row>
 
-      <div className="analytics-grid">
-        <div className="chart-card">
-          <h3>月销售额趋势</h3>
-          <div className="bar-chart">
-            {salesData.map((d, i) => (
-              <div key={i} className="bar-item">
-                <div className="bar-wrap">
-                  <div
-                    className="bar"
-                    style={{ height: `${(d.value / maxValue) * 100}%` }}
-                    title={`¥${d.value}k`}
+      <Row gutter={16}>
+        <Col span={14}>
+          <Card title="月销售额趋势">
+            <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end', height: 200, padding: '0 16px' }}>
+              {salesData.map((d, i) => (
+                <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <div 
+                    style={{ 
+                      width: '100%', 
+                      height: `${(d.value / maxValue) * 100}%`, 
+                      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                      borderRadius: '4px 4px 0 0',
+                      marginBottom: 8,
+                    }}
                   />
+                  <span style={{ fontSize: 12, color: '#666' }}>{d.month}</span>
                 </div>
-                <span className="bar-label">{d.month}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="chart-card">
-          <h3>流量来源</h3>
-          <div className="traffic-list">
+              ))}
+            </div>
+          </Card>
+        </Col>
+        <Col span={10}>
+          <Card title="流量来源">
             {trafficSources.map((src, i) => (
-              <div key={i} className="traffic-item">
-                <div className="traffic-meta">
-                  <span className="traffic-dot" style={{ background: src.color }} />
-                  <span className="traffic-name">{src.name}</span>
-                  <span className="traffic-percent">{src.percent}%</span>
+              <div key={i} style={{ marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                  <span>{src.name}</span>
+                  <span style={{ fontWeight: 600 }}>{src.percent}%</span>
                 </div>
-                <div className="progress-bar">
-                  <div
-                    className="progress"
-                    style={{ width: `${src.percent}%`, background: src.color }}
-                  />
-                </div>
+                <Progress
+                  percent={src.percent}
+                  strokeColor={src.color}
+                  showInfo={false}
+                  strokeWidth={8}
+                />
               </div>
             ))}
-          </div>
-        </div>
+          </Card>
+        </Col>
+      </Row>
 
-        <div className="chart-card wide">
-          <h3>用户活跃趋势</h3>
-          <div className="line-chart-wrap">
-            <svg viewBox="0 0 600 160" className="line-chart-svg" preserveAspectRatio="none">
+      <Row style={{ marginTop: 16 }}>
+        <Col span={24}>
+          <Card title="用户活跃趋势">
+            <svg viewBox="0 0 600 160" style={{ width: '100%', height: 200, aspectRatio: 'auto' }}>
               <defs>
                 <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#667eea" stopOpacity="0.3" />
@@ -101,9 +112,9 @@ function Analytics() {
                 fill="url(#lineGrad)"
               />
             </svg>
-          </div>
-        </div>
-      </div>
+          </Card>
+        </Col>
+      </Row>
     </div>
   )
 }
