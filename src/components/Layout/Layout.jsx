@@ -24,6 +24,7 @@ const iconMap = {
   FileTextOutlined: <FileTextOutlined />,
   BarChartOutlined: <BarChartOutlined />,
   SettingOutlined: <SettingOutlined />,
+  MailOutlined: <MailOutlined />,
 }
 
 function AntLayout({ children, activeMenu, onMenuChange }) {
