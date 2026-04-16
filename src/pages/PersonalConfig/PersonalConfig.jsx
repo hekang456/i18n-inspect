@@ -19,7 +19,7 @@ function PersonalConfig() {
 
   return (
     <div style={{ maxWidth: 400, margin: '40px auto' }}>
-      <Form name="personalConfig" onFinish={handleSubmit} autoComplete="off">
+      <Form name="personalConfig" onFinish={handleSubmit} autoComplete="off" labelAlign="right">
         <Form.Item
           label="账号"
           name="account"
