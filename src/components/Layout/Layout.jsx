@@ -47,7 +47,7 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
           {collapsed ? (
             <span style={{ color: 'white', fontSize: 20 }}>🚀</span>
           ) : (
-            <span style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>Admin Pro</span>
+            <span style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>管理后台</span>
           )}
         </div>
         <Menu
@@ -62,7 +62,7 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
         <Header
           style={{
             padding: '0 24px',
-            background: '#1890ff',
+            background: 'lightblue',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
