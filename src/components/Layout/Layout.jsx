@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Layout, Menu, theme } from 'antd'
-import { 
+import {
   DashboardOutlined,
   UserOutlined,
   ShoppingOutlined,
@@ -11,7 +11,7 @@ import {
   MenuUnfoldOutlined,
   BellOutlined,
   MailOutlined,
-  UserOutlined as UserIcon
+  UserOutlined as UserIcon,
 } from '@ant-design/icons'
 import { menuItems } from '../../data/mockData'
 
@@ -40,13 +40,10 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Sider
-        trigger={null}
-        collapsible
-        collapsed={collapsed}
-        theme="dark"
-      >
-        <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Sider trigger={null} collapsible collapsed={collapsed} theme="dark">
+        <div
+          style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
           {collapsed ? (
             <span style={{ color: 'white', fontSize: 20 }}>🚀</span>
           ) : (
@@ -62,21 +59,36 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
         />
       </Sider>
       <Layout>
-        <Header style={{ padding: '0 24px', background: colorBgContainer, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Header
+          style={{
+            padding: '0 24px',
+            background: '#1890ff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <button
               type="text"
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               onClick={() => setCollapsed(!collapsed)}
-              style={{ fontSize: '16px', width: 64, height: 64 }}
+              style={{
+                fontSize: '16px',
+                width: 64,
+                height: 64,
+                color: 'white',
+                border: 'none',
+                background: 'none',
+                cursor: 'pointer',
+              }}
             >
               {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             </button>
-            <h2 style={{ margin: 0, fontSize: 18 }}>
+            <h2 style={{ margin: 0, fontSize: 18, color: 'white' }}>
               {menuItems.find(item => item.id === activeMenu)?.label || '仪表盘'}
             </h2>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, color: 'white' }}>
             <BellOutlined style={{ fontSize: 18, cursor: 'pointer' }} />
             <MailOutlined style={{ fontSize: 18, cursor: 'pointer' }} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
