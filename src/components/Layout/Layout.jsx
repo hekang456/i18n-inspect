@@ -44,10 +44,11 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
         <div
           style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         >
-          {collapsed ? (
-            <span style={{ color: 'white', fontSize: 20 }}>🚀</span>
-          ) : (
-            <span style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>管理后台</span>
+          <span style={{ color: 'white', fontSize: 20 }}>🚀</span>
+          {!collapsed && (
+            <span style={{ color: 'white', fontSize: 18, fontWeight: 'bold', marginLeft: 8 }}>
+              管理后台
+            </span>
           )}
         </div>
         <Menu
