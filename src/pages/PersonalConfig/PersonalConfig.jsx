@@ -1,5 +1,49 @@
+import { useState } from 'react'
+import { Form, Input, Button, message } from 'antd'
+
 function PersonalConfig() {
-  return <div>个人配置</div>
+  const [loading, setLoading] = useState(false)
+
+  const handleSubmit = async (values) => {
+    setLoading(true)
+    // Mock password verification
+    setTimeout(() => {
+      if (values.password === '123456') {
+        message.success('密码验证成功！')
+      } else {
+        message.error('密码错误，请重试')
+      }
+      setLoading(false)
+    }, 1000)
+  }
+
+  return (
+    <div style={{ maxWidth: 400, margin: '40px auto' }}>
+      <Form name="personalConfig" onFinish={handleSubmit} autoComplete="off">
+        <Form.Item
+          label="账号"
+          name="account"
+          rules={[{ required: true, message: '请输入账号' }]}
+        >
+          <Input />
+        </Form.Item>
+
+        <Form.Item
+          label="密码"
+          name="password"
+          rules={[{ required: true, message: '请输入密码' }]}
+        >
+          <Input.Password />
+        </Form.Item>
+
+        <Form.Item>
+          <Button type="primary" htmlType="submit" loading={loading}>
+            提交
+          </Button>
+        </Form.Item>
+      </Form>
+    </div>
+  )
 }
 
 export default PersonalConfig
