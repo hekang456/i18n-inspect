@@ -1,6 +1,6 @@
 .top-header {
   height: var(--header-height);
-  background: #4CAF50;
+  background: #4caf50;
   border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
