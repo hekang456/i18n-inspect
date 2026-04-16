@@ -62,7 +62,7 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
         <Header
           style={{
             padding: '0 24px',
-            background: 'lightblue',
+            background: '#2d2d2d',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
