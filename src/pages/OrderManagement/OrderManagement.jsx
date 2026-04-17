@@ -105,14 +105,14 @@ function OrderManagement() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h2 style={{ margin: 0 }}>订单管理</h2>
         <Button icon={<DownloadOutlined />}>
           导出订单
         </Button>
       </div>
       
-      <div style={{ display: 'flex', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
         <Input
           placeholder="搜索订单号/客户名..."
           prefix={<SearchOutlined />}
