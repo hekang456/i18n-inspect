@@ -107,7 +107,7 @@ function OrderManagement() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h2 style={{ margin: 0 }}>订单管理</h2>
-        <Button icon={<DownloadOutlined />}>
+        <Button type="primary" icon={<DownloadOutlined />}>
           导出订单
         </Button>
       </div>
