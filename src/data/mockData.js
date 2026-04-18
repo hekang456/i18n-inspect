@@ -81,6 +81,6 @@ export const mockOrders = [
 export const dashboardStats = [
   { label: '总用户数', value: '567', change: '+12%', positive: true },
   { label: '昨日订单数', value: '10033', change: '+5%', positive: true },
-  { label: '销售额', value: '¥12,345', change: '+18%', positive: true },
+  { label: '销售额', value: '¥12,345', change: '+20%', positive: true },
   { label: '访问量', value: '10000', change: '-5%', positive: true },
 ]
