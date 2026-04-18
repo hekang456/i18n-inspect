@@ -76,7 +76,7 @@ function UserManagement() {
         <Space size="small">
           <Tooltip title={record.status === 'active' ? '禁用' : '启用'}>
             <Button
-              type="text"
+              type="primary"
               onClick={() => toggleStatus(record.id)}
             >
               {record.status === 'active' ? '禁用' : '启用'}
