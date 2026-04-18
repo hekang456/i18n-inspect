@@ -70,7 +70,7 @@ export const mockProducts = [
 ]
 
 export const mockOrders = [
-  { id: 'ORD001', customer: '张三', total: 5999, items: 1, status: '已完成', date: '2024-01-15' },
+  { id: 'ORD001', customer: '李三', total: 5999, items: 1, status: '已完成', date: '2024-01-15' },
   { id: 'ORD002', customer: '李四', total: 498, items: 2, status: '处理中', date: '2024-01-14' },
   { id: 'ORD003', customer: '王五', total: 1299, items: 1, status: '已完成', date: '2024-01-14' },
   { id: 'ORD004', customer: '赵六', total: 148, items: 3, status: '已完成', date: '2024-01-13' },
