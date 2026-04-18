@@ -69,7 +69,7 @@ function Dashboard() {
               prefix={<EyeOutlined />}
               styles={{ content: { color: '#3f8600' } }}
             />
-            <div style={{ color: '#cf1322', marginTop: 8 }}>{dashboardStats[3].change}</div>
+            <div style={{ color: '#3f8600', marginTop: 8 }}>{dashboardStats[3].change}</div>
           </Card>
         </Col>
       </Row>
