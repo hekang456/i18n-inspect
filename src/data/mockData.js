@@ -66,7 +66,7 @@ export const mockProducts = [
   { id: 4, name: '电脑显示器', price: 1299, stock: 30, category: '贵重产品', status: 'active' },
   { id: 5, name: 'USB-C 数据线', price: 49, stock: 500, category: '配件', status: 'active' },
   { id: 6, name: '耳机', price: 299, stock: 80, category: '配件', status: 'active' },
-  { id: 7, name: '洗衣机', price: 3999, stock: 43, category: '家用电器', status: 'active' },
+  { id: 7, name: '洗衣机', price: 3999, stock: 43, category: '电器', status: 'active' },
 ]
 
 export const mockOrders = [
