@@ -43,7 +43,7 @@ function UserManagement() {
       key: 'email',
     },
     {
-      title: '任务角色',
+      title: '人物角色',
       dataIndex: 'role',
       key: 'role',
       render: (role) => {
