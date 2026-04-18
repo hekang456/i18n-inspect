@@ -37,7 +37,7 @@ function Analytics() {
               <Statistic
                 title={stat.label}
                 value={stat.value}
-                valueStyle={{ color: '#3f8600' }}
+                styles={{ content: { color: stat.positive ? '#3f8600' : '#cf1322' } }}
                 suffix={
                   <span style={{ fontSize: 14, color: stat.positive ? '#3f8600' : '#cf1322' }}>
                     {stat.positive ? <ArrowUpOutlined /> : <ArrowDownOutlined />} {stat.sub}

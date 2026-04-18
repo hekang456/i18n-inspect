@@ -55,7 +55,7 @@ export const mockUsers = [
     email: 'sunba@example.com',
     role: '用户',
     status: 'inactive',
-    createdAt: 'wait',
+    createdAt: '2024-01-15',
   },
 ]
 
@@ -70,17 +70,17 @@ export const mockProducts = [
 ]
 
 export const mockOrders = [
-  { id: 'ORD001', customer: '张三', total: 5999, status: '已完成', date: '2024-01-15', items: 1 },
-  { id: 'ORD002', customer: '李四', total: 498, status: '处理中', date: '2024-01-14', items: 2 },
-  { id: 'ORD003', customer: '王五', total: 1299, status: '已完成', date: '2024-01-14', items: 1 },
-  { id: 'ORD004', customer: '赵六', total: 148, status: '已完成', date: '2024-01-13', items: 3 },
-  { id: 'ORD005', customer: '王上', total: 7298, status: '待处理', date: '2024-01-13', items: 2 },
-  { id: 'ORD009', customer: '孙八', total: 399, status: '已取消', date: '2024-01-12', items: 1 },
+  { id: 'ORD001', customer: '张三', total: 5999, items: 1, status: '已完成', date: '2024-01-15' },
+  { id: 'ORD002', customer: '李四', total: 498, items: 2, status: '处理中', date: '2024-01-14' },
+  { id: 'ORD003', customer: '王五', total: 1299, items: 1, status: '已完成', date: '2024-01-14' },
+  { id: 'ORD004', customer: '赵六', total: 148, items: 3, status: '已完成', date: '2024-01-13' },
+  { id: 'ORD005', customer: '王上', total: 7298, items: 2, status: '待发货', date: '2024-01-13' },
+  { id: 'ORD006', customer: '孙八', total: 399, items: 1, status: '已取消', date: '2024-01-12' },
 ]
 
 export const dashboardStats = [
-  { label: '总用户数', value: '567', change: '+12%', positive: true, icon: '👥' },
-  { label: '昨日订单数', value: '103', change: '+5%', positive: true, icon: '📋' },
-  { label: '销售额', value: '¥12,345', change: '+18%', positive: true, icon: '💰' },
-  { label: '访问量', value: '10000', change: '-3%', positive: true, icon: '👁️' },
+  { label: '总用户数', value: '567', change: '+12%', positive: true },
+  { label: '昨日订单数', value: '103', change: '+5%', positive: true },
+  { label: '销售额', value: '¥12,345', change: '+18%', positive: true },
+  { label: '访问量', value: '10000', change: '-3%', positive: false },
 ]

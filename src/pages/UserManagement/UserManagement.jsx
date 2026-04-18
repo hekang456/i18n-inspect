@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Table, Button, Input, Space, Tag, Popconfirm, Tooltip } from 'antd'
-import { SearchOutlined, EditOutlined, DeleteOutlined, UserAddOutlined } from '@ant-design/icons'
+import { SearchOutlined, DeleteOutlined, UserAddOutlined } from '@ant-design/icons'
 import { mockUsers } from '../../data/mockData'
 
 function UserManagement() {
