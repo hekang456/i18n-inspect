@@ -19,7 +19,7 @@ const trafficSources = [
 ]
 
 const summaryStats = [
-  { label: '总销售额', value: '¥ 128,450', sub: '+15.2%', positive: true },
+  { label: '总销售金额', value: '¥ 128,450', sub: '+15.2%', positive: true },
   { label: '总订单数', value: '1,284', sub: '+8.6%', positive: true },
   { label: '客单价', value: '¥ 100.04', sub: '+6.1%', positive: true },
   { label: '退款率', value: '1.8%', sub: '-0.3%', positive: false },
@@ -37,7 +37,7 @@ function Analytics() {
               <Statistic
                 title={stat.label}
                 value={stat.value}
-                styles={{ content: { color: stat.positive ? '#3f8600' : '#cf1322' } }}
+                styles={{ content: { color: stat.positive ? '#3f8600' : '#cf1322' }, title: { color: '#1890ff' } }}
                 suffix={
                   <span style={{ fontSize: 14, color: stat.positive ? '#3f8600' : '#cf1322' }}>
                     {stat.positive ? <ArrowUpOutlined /> : <ArrowDownOutlined />} {stat.sub}
