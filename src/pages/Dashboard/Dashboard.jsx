@@ -8,7 +8,7 @@ function Dashboard() {
     { title: '客户', dataIndex: 'customer', key: 'customer' },
     { title: '金额', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
     {
-      title: '当前状态',
+      title: '状态',
       dataIndex: 'status',
       key: 'status',
       render: status => {
