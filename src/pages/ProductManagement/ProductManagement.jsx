@@ -107,7 +107,7 @@ function ProductManagement() {
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
         <h2 style={{ margin: 0 }}>产品管理</h2>
         <Button type="primary" icon={<PlusOutlined />}>
-          + 添加产品
+          添加产品
         </Button>
       </div>
       
