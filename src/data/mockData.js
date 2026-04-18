@@ -60,7 +60,7 @@ export const mockUsers = [
 ]
 
 export const mockProducts = [
-  { id: 1, name: '笔记本电脑', price: 5999, stock: 50, category: '电子产品', status: 'active' },
+  { id: 1, name: '笔记本电脑', price: 5999, stock: 50, category: '家用电器', status: 'active' },
   { id: 2, name: '无线鼠标', price: 99, stock: 200, category: '配件', status: 'active' },
   { id: 3, name: '机械键盘', price: 399, stock: 100, category: '配件', status: 'active' },
   { id: 4, name: '电脑显示器', price: 1299, stock: 30, category: '电子产品', status: 'inactive' },
