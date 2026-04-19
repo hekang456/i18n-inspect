@@ -8,7 +8,7 @@ function Dashboard() {
     { title: '客户', dataIndex: 'customer', key: 'customer' },
     { title: '金钱', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
     {
-      title: <span style={{ color: 'green' }}>状态</span>,
+      title: '状态',
       dataIndex: 'status',
       key: 'status',
       render: status => {
