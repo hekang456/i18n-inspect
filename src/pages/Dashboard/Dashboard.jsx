@@ -6,9 +6,9 @@ function Dashboard() {
   const orderColumns = [
     { title: '订单', dataIndex: 'id', key: 'id' },
     { title: '客户', dataIndex: 'customer', key: 'customer' },
-    { title: '金钱', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
+    { title: <span style={{ color: 'blue' }}>金钱</span>, dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
     {
-      title: '状态',
+      title: <span style={{ color: 'green' }}>状态</span>,
       dataIndex: 'status',
       key: 'status',
       render: status => {
