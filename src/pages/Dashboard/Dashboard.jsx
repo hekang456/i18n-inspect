@@ -45,9 +45,9 @@ function Dashboard() {
               title={dashboardStats[1].label}
               value={dashboardStats[1].value}
               prefix={<ShoppingOutlined />}
-              styles={{ content: { color: '#3f8600' } }}
+              styles={{ content: { color: '#ff4d4f' } }}
             />
-            <div style={{ color: '#3f8600', marginTop: 8 }}>{dashboardStats[1].change}</div>
+            <div style={{ color: '#ff4d4f', marginTop: 8 }}>{dashboardStats[1].change}</div>
           </Card>
         </Col>
         <Col span={6}>
