@@ -6,7 +6,7 @@ function Dashboard() {
   const orderColumns = [
     { title: '订单', dataIndex: 'id', key: 'id' },
     { title: '客户', dataIndex: 'customer', key: 'customer' },
-    { title: '金钱', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
+    { title: '金额', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
     {
       title: '状态',
       dataIndex: 'status',
