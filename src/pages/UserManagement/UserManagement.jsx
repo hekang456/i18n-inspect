@@ -27,7 +27,7 @@ function UserManagement() {
 
   const columns = [
     {
-      title: 'ID',
+      title: '用户ID',
       dataIndex: 'id',
       key: 'id',
       render: (id) => `#${id}`,
@@ -102,7 +102,7 @@ function UserManagement() {
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
         <h2 style={{ margin: 0 }}>用户管理</h2>
         <Button type="primary" icon={<UserAddOutlined />}>
-          + 添加用户
+          添加用户
         </Button>
       </div>
       
