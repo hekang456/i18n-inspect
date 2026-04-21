@@ -4,7 +4,7 @@ import { dashboardStats, mockOrders, mockProducts } from '../../data/mockData'
 
 function Dashboard() {
   const orderColumns = [
-    { title: '订单ID', dataIndex: 'id', key: 'id' },
+    { title: '订单', dataIndex: 'id', key: 'id' },
     { title: '客户', dataIndex: 'customer', key: 'customer' },
     { title: '金钱', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
     {
@@ -20,7 +20,7 @@ function Dashboard() {
         return <Tag color={color}>{status}</Tag>
       },
     },
-    { title: <span style={{ color: 'blue' }}>日期</span>, dataIndex: 'date', key: 'date', render: (date) => date.replace(/-/g, '/') },
+    { title: <span style={{ color: 'black' }}>日期</span>, dataIndex: 'date', key: 'date', render: (date) => date.replace(/-/g, '/') },
   ]
 
   const lowStockProducts = mockProducts.filter(p => p.stock < 60)
