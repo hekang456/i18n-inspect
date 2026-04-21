@@ -67,11 +67,6 @@ function ProductManagement() {
       ),
     },
     {
-      title: '库存数量',
-      dataIndex: 'stock',
-      key: 'stockQuantity',
-    },
-    {
       title: '状态',
       dataIndex: 'status',
       key: 'status',

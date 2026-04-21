@@ -4,7 +4,7 @@ import { Form, Input, Button, message } from 'antd'
 function PersonalConfig() {
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = async (values) => {
+  const handleSubmit = async values => {
     setLoading(true)
     // Mock password verification
     setTimeout(() => {
@@ -20,19 +20,11 @@ function PersonalConfig() {
   return (
     <div style={{ maxWidth: 400, margin: '40px auto' }}>
       <Form name="personalConfig" onFinish={handleSubmit} autoComplete="off" labelAlign="right">
-        <Form.Item
-          label="账号"
-          name="account"
-          rules={[{ required: true, message: '请输入账号' }]}
-        >
+        <Form.Item label="账号" name="account" rules={[{ required: true, message: '请输入账号' }]}>
           <Input />
         </Form.Item>
 
-        <Form.Item
-          label="密码"
-          name="password"
-          rules={[{ required: true, message: '请输入密码' }]}
-        >
+        <Form.Item label="密码" name="password" rules={[{ required: true, message: '请输入密码' }]}>
           <Input.Password />
         </Form.Item>
 

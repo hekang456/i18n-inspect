@@ -70,11 +70,11 @@ export const mockProducts = [
 ]
 
 export const mockOrders = [
-  { id: 'ORD001', customer: '章三', total: 5999, items: 1, status: '已完成', date: '2024-01-15' },
+  { id: 'ORD001', customer: '张三', total: 5999, items: 1, status: '已完成', date: '2024-01-15' },
   { id: 'ORD002', customer: '李四', total: 498, items: 2, status: '处理中', date: '2024-01-14' },
   { id: 'ORD003', customer: '王五', total: 1299, items: 1, status: '处理中', date: '2024-01-14' },
   { id: 'ORD004', customer: '赵六', total: 148, items: 3, status: '已完成', date: '2024-01-13' },
-  { id: 'ORD005', customer: '王上', total: 7298, items: 2, status: '待发货', date: '2024-01-13' },
+  { id: 'ORD005', customer: '王十', total: 7298, items: 2, status: '待发货', date: '2024-01-13' },
   { id: 'ORD006', customer: '孙八', total: 399, items: 1, status: '已取消', date: '2024-01-12' },
 ]
 
@@ -82,5 +82,5 @@ export const dashboardStats = [
   { label: '总用户数', value: '567', change: '+15%', positive: true },
   { label: '订单数', value: '10033', change: '+15%', positive: true },
   { label: '销售额', value: '¥12,345', change: '+30%', positive: true },
-  { label: '访问量', value: '10000', change: '-5%', positive: true },
+  { label: '访问量', value: '10000', change: '-5%', positive: false },
 ]

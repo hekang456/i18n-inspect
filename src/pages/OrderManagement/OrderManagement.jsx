@@ -125,13 +125,13 @@ function OrderManagement() {
           onChange={e => setSearch(e.target.value)}
           style={{ width: 300 }}
         />
-        <RadioGroup value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+        <Radio.Group value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
           {statusList.map(s => (
             <Radio.Button key={s} value={s}>
               {s}
             </Radio.Button>
           ))}
-        </RadioGroup>
+        </Radio.Group>
       </div>
 
       <Table
