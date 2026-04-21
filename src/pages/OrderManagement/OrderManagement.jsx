@@ -37,7 +37,7 @@ function OrderManagement() {
 
   const columns = [
     {
-      title: '订单号',
+      title: '订单ID',
       dataIndex: 'id',
       key: 'id',
       render: id => <span style={{ fontFamily: 'monospace' }}>{id}</span>,
