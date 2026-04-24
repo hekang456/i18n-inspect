@@ -5,7 +5,7 @@ import { dashboardStats, mockOrders, mockProducts } from '../../data/mockData'
 function Dashboard() {
   const orderColumns = [
     { title: '订单ID', dataIndex: 'id', key: 'id' },
-    { title: '名字', dataIndex: 'customer', key: 'customer' },
+    { title: '姓名', dataIndex: 'customer', key: 'customer' },
     { title: '金额', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
     {
       title: '状态',
