@@ -3,7 +3,7 @@ export const menuItems = [
   { id: 'users', label: '用户管理', icon: 'UserOutlined' },
   { id: 'products', label: '产品管理', icon: 'ShoppingOutlined' },
   { id: 'orders', label: '订单管理', icon: 'FileTextOutlined' },
-  { id: 'analytics', label: '数据分析', icon: 'BarChartOutlined' },
+  { id: 'analytics', label: '数据管理', icon: 'BarChartOutlined' },
   { id: 'settings', label: '系统管理', icon: 'SettingOutlined' },
   { id: 'personalConfig', label: '个人设置', icon: 'MailOutlined' },
 ]
