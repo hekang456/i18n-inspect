@@ -17,6 +17,7 @@ function Dashboard() {
         if (status === '处理中') color = 'blue'
         if (status === '待处理') color = 'orange'
         if (status === '已取消') color = 'red'
+        if (status === '待发货') color = 'cyan'
         return <Tag color={color}>{status}</Tag>
       },
     },
