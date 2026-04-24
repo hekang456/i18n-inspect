@@ -20,9 +20,9 @@ const trafficSources = [
 
 const summaryStats = [
   { label: '总销售金额', value: '¥ 128,450', sub: '+15.2%', positive: true, titleColor: '#3f8600' },
-  { label: '总订单数', value: '1,284', sub: '+8.6%', positive: true },
-  { label: '客单价', value: '¥ 100.04', sub: '+6.1%', positive: true },
-  { label: '退款率', value: '1.8%', sub: '-0.3%', positive: true },
+  { label: '总订单数', value: '1,284', sub: '+8.6%', positive: true, titleColor: '#3f8600' },
+  { label: '客单价', value: '¥ 100.04', sub: '+6.1%', positive: true, titleColor: '#3f8600' },
+  { label: '退款率', value: '1.8%', sub: '-0.3%', positive: true, titleColor: '#3f8600' },
 ]
 
 function Analytics() {
