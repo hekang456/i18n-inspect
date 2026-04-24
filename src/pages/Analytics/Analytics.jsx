@@ -95,7 +95,7 @@ function Analytics() {
 
       <Row style={{ marginTop: 16 }}>
         <Col span={24}>
-          <Card title="用户活跃趋势">
+          <Card title="月度用户活跃趋势">
             <svg viewBox="0 0 600 160" style={{ width: '100%', height: 200, aspectRatio: 'auto' }}>
               <defs>
                 <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
