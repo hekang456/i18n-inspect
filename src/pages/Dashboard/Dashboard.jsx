@@ -21,7 +21,7 @@ function Dashboard() {
       },
     },
     {
-      title: '日期',
+      title: '下单日期',
       dataIndex: 'date',
       key: 'date',
       render: (date) => {
