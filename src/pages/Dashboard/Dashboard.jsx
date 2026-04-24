@@ -41,7 +41,7 @@ function Dashboard() {
               prefix={<UserOutlined />}
               styles={{ content: { color: '#1890ff' } }}
             />
-            <div style={{ color: '#1890ff', marginTop: 8 }}>{dashboardStats[0].change}</div>
+            <div style={{ color: '#3f8600', marginTop: 8 }}>{dashboardStats[0].change}</div>
           </Card>
         </Col>
         <Col span={6}>
