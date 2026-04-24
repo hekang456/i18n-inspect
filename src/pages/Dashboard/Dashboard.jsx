@@ -44,7 +44,7 @@ function Dashboard() {
             <Statistic
               title={dashboardStats[1].label}
               value={dashboardStats[1].value}
-              prefix={<ShoppingOutlined />}
+              prefix={<ShoppingOutlined style={{ color: '#1890ff' }} />}
               styles={{ content: { color: '#ff4d4f' } }}
             />
             <div style={{ color: '#ff4d4f', marginTop: 8 }}>{dashboardStats[1].change}</div>
