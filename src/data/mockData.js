@@ -74,7 +74,7 @@ export const mockOrders = [
   { id: 'ORD002', customer: '李四', total: 498, items: 2, status: '处理中', date: '2024-01-14' },
   { id: 'ORD003', customer: '王五', total: 1299, items: 1, status: '处理中', date: '2024-01-14' },
   { id: 'ORD004', customer: '赵六', total: 148, items: 3, status: '已完成', date: '2024-01-13' },
-  { id: 'ORD005', customer: '王上', total: 7298, items: 2, status: '待发货', date: '2024-01-13' },
+  { id: 'ORD005', customer: '童六', total: 7298, items: 2, status: '待发货', date: '2024-01-13' },
   { id: 'ORD006', customer: '孙八', total: 399, items: 1, status: '已取消', date: '2024-01-12' },
 ]
 
