@@ -22,7 +22,7 @@ function Dashboard() {
       },
     },
     {
-      title: '下单日期',
+      title: '日期',
       dataIndex: 'date',
       key: 'date',
     },
