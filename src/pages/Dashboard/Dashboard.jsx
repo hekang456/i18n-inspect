@@ -24,10 +24,6 @@ function Dashboard() {
       title: '下单日期',
       dataIndex: 'date',
       key: 'date',
-      render: (date) => {
-        const [year, month, day] = date.split('-');
-        return `${year}年${parseInt(month)}月${parseInt(day)}`;
-      }
     },
   ]
 
