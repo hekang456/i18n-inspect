@@ -20,7 +20,15 @@ function Dashboard() {
         return <Tag color={color}>{status}</Tag>
       },
     },
-    { title: '日期', dataIndex: 'date', key: 'date', render: (date) => date.replace(/-/g, '/') },
+    {
+      title: '日期',
+      dataIndex: 'date',
+      key: 'date',
+      render: (date) => {
+        const [year, month, day] = date.split('-');
+        return `${year}年${parseInt(month)}月${parseInt(day)}`;
+      }
+    },
   ]
 
   const lowStockProducts = mockProducts.filter(p => p.stock < 60)
