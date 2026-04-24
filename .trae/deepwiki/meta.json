@@ -1,0 +1,122 @@
+{
+  "current_version_id": 1,
+  "versions": [
+    {
+      "version_id": 1,
+      "status": {
+        "session_id": "69eb24e29d4f3b5ede20ee0d",
+        "commit_id": "0c03f7f046df954eab662998c17366e990567096",
+        "generate_type": "full"
+      },
+      "catalogs": {
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/仪表盘与数据可视化.md": {
+          "content_hash": "e314527719b1c628da718a9c7a6df8efa8189dfeaaaf77a3cbe83ac77cfb8aef",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/仪表盘与数据可视化.md",
+          "chapter_number": "3.1"
+        },
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/开发指南与组件规范.md": {
+          "content_hash": "7c29f25b358c9b4cb6fba5d4c2a19c82390bef74e281c33e3d65659965a0d425",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/开发指南与组件规范.md",
+          "chapter_number": "5"
+        },
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/构建部署与环境配置.md": {
+          "content_hash": "c5d7d8f0d164e08e6211ba4f4192379d669abb9522114b4c73be48726335c283",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/构建部署与环境配置.md",
+          "chapter_number": "6"
+        },
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/业务数据管理.md": {
+          "content_hash": "",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/业务数据管理.md",
+          "chapter_number": "3.3"
+        },
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/项目概览与快速开始.md": {
+          "content_hash": "52595aa899c315815682615a60dbee3f13a31a9d5297521f9c91b235a2983b24",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/项目概览与快速开始.md",
+          "chapter_number": "1"
+        },
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/数据模型与 Mock 系统.md": {
+          "content_hash": "8eb62095eee2442d971e34aa01e8452abe98ed378788f2dc62fa9de348df7e00",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/数据模型与 Mock 系统.md",
+          "chapter_number": "4"
+        },
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/系统设置与个人中心.md": {
+          "content_hash": "",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/系统设置与个人中心.md",
+          "chapter_number": "3.4"
+        },
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解.md": {
+          "content_hash": "507b4f8512ee36d1b74fed82dedaace6da0651d6d1ce5492ba9f2e85963c0b94",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解.md",
+          "chapter_number": "3"
+        },
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/核心架构与路由机制.md": {
+          "content_hash": "06de1feab94e9cf4a07f236d4823b38f47a22ce4442f23548fa9d45f43506548",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/核心架构与路由机制.md",
+          "chapter_number": "2"
+        },
+        "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/用户管理模块.md": {
+          "content_hash": "db8d5772a30036b83a1e6bce52a518a0a3d1f9db25bef5585b88c097a4fc75eb",
+          "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/用户管理模块.md",
+          "chapter_number": "3.2"
+        }
+      }
+    }
+  ],
+  "status": {
+    "session_id": "69eb24e29d4f3b5ede20ee0d",
+    "commit_id": "0c03f7f046df954eab662998c17366e990567096",
+    "generate_type": "full"
+  },
+  "catalogs": {
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/仪表盘与数据可视化.md": {
+      "content_hash": "e314527719b1c628da718a9c7a6df8efa8189dfeaaaf77a3cbe83ac77cfb8aef",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/仪表盘与数据可视化.md",
+      "chapter_number": "3.1"
+    },
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/开发指南与组件规范.md": {
+      "content_hash": "7c29f25b358c9b4cb6fba5d4c2a19c82390bef74e281c33e3d65659965a0d425",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/开发指南与组件规范.md",
+      "chapter_number": "5"
+    },
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/构建部署与环境配置.md": {
+      "content_hash": "c5d7d8f0d164e08e6211ba4f4192379d669abb9522114b4c73be48726335c283",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/构建部署与环境配置.md",
+      "chapter_number": "6"
+    },
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/业务数据管理.md": {
+      "content_hash": "",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/业务数据管理.md",
+      "chapter_number": "3.3"
+    },
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/项目概览与快速开始.md": {
+      "content_hash": "52595aa899c315815682615a60dbee3f13a31a9d5297521f9c91b235a2983b24",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/项目概览与快速开始.md",
+      "chapter_number": "1"
+    },
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/数据模型与 Mock 系统.md": {
+      "content_hash": "8eb62095eee2442d971e34aa01e8452abe98ed378788f2dc62fa9de348df7e00",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/数据模型与 Mock 系统.md",
+      "chapter_number": "4"
+    },
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/系统设置与个人中心.md": {
+      "content_hash": "",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/系统设置与个人中心.md",
+      "chapter_number": "3.4"
+    },
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解.md": {
+      "content_hash": "507b4f8512ee36d1b74fed82dedaace6da0651d6d1ce5492ba9f2e85963c0b94",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解.md",
+      "chapter_number": "3"
+    },
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/核心架构与路由机制.md": {
+      "content_hash": "06de1feab94e9cf4a07f236d4823b38f47a22ce4442f23548fa9d45f43506548",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/核心架构与路由机制.md",
+      "chapter_number": "2"
+    },
+    "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/用户管理模块.md": {
+      "content_hash": "db8d5772a30036b83a1e6bce52a518a0a3d1f9db25bef5585b88c097a4fc75eb",
+      "file_path": "/Users/bytedance/Desktop/react-test/.trae/deepwiki/业务功能模块详解/用户管理模块.md",
+      "chapter_number": "3.2"
+    }
+  }
+}

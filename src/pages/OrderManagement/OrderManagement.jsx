@@ -37,7 +37,7 @@ function OrderManagement() {
 
   const columns = [
     {
-      title: '订单ID',
+      title: '订单号',
       dataIndex: 'id',
       key: 'id',
       render: id => <span style={{ fontFamily: 'monospace' }}>{id}</span>,
@@ -125,13 +125,13 @@ function OrderManagement() {
           onChange={e => setSearch(e.target.value)}
           style={{ width: 300 }}
         />
-        <Radio.Group value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+        <RadioGroup value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
           {statusList.map(s => (
             <Radio.Button key={s} value={s}>
               {s}
             </Radio.Button>
           ))}
-        </Radio.Group>
+        </RadioGroup>
       </div>
 
       <Table
