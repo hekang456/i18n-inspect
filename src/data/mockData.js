@@ -5,7 +5,7 @@ export const menuItems = [
   { id: 'orders', label: '订单管理', icon: 'FileTextOutlined' },
   { id: 'analytics', label: '数据设置', icon: 'BarChartOutlined' },
   { id: 'settings', label: '系统管理', icon: 'SettingOutlined' },
-  { id: 'personalConfig', label: '用户设置', icon: 'MailOutlined' },
+  { id: 'personalConfig', label: '个人设置', icon: 'MailOutlined' },
 ]
 
 export const mockUsers = [
