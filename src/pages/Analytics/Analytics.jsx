@@ -54,14 +54,14 @@ function Analytics() {
 
       <Row gutter={16}>
         <Col span={14}>
-          <Card title="月销售额趋势">
+          <Card title="月销售额趋势" style={{ height: '100%' }}>
             <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end', height: 200, padding: '0 16px' }}>
               {salesData.map((d, i) => (
                 <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <div 
-                    style={{ 
-                      width: '100%', 
-                      height: `${(d.value / maxValue) * 100}%`, 
+                  <div
+                    style={{
+                      width: '100%',
+                      height: `${(d.value / maxValue) * 100}%`,
                       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                       borderRadius: '4px 4px 0 0',
                       marginBottom: 8,
@@ -74,7 +74,7 @@ function Analytics() {
           </Card>
         </Col>
         <Col span={10}>
-          <Card title="流量来源">
+          <Card title="流量来源" style={{ height: '100%' }}>
             {trafficSources.map((src, i) => (
               <div key={i} style={{ marginBottom: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
