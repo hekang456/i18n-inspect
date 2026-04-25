@@ -119,7 +119,7 @@ function OrderManagement() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
         <Input
-          placeholder="搜索订单ID/客户名..."
+          placeholder="搜索订单号/客户"
           prefix={<SearchOutlined />}
           value={search}
           onChange={e => setSearch(e.target.value)}
