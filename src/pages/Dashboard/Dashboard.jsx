@@ -91,7 +91,7 @@ function Dashboard() {
           </Card>
         </Col>
         <Col span={8}>
-          <Card title="库存预警">
+          <Card title="库存预警" style={{ height: '100%' }}>
             {lowStockProducts.map(item => (
               <div
                 key={item.id}
