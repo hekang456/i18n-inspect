@@ -81,7 +81,7 @@ function Dashboard() {
 
       <Row gutter={16}>
         <Col span={16}>
-          <Card title="订单" style={{ height: '100%' }}>
+          <Card title="订单ID" style={{ height: '100%' }}>
             <Table
               columns={orderColumns}
               dataSource={mockOrders.slice(0, 5)}
