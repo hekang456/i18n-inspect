@@ -63,7 +63,7 @@ function Dashboard() {
               prefix={<DollarOutlined style={{ color: '#ff0000' }} />}
               styles={{ content: { color: '#ff0000' } }}
             />
-            <div style={{ color: '#ff0000', marginTop: 8 }}>{dashboardStats[2].change}</div>
+            <div style={{ color: '#3f8600', marginTop: 8 }}>{dashboardStats[2].change}</div>
           </Card>
         </Col>
         <Col span={6}>
