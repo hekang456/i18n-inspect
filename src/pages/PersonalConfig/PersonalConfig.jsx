@@ -18,7 +18,7 @@ function PersonalConfig() {
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: '40px auto' }}>
+    <div style={{ maxWidth: 400, margin: '40px auto', backgroundColor: '#f5f5f5', padding: '20px', borderRadius: '8px' }}>
       <Form name="personalConfig" onFinish={handleSubmit} autoComplete="off" labelAlign="right">
         <Form.Item label="账号" name="account" rules={[{ required: true, message: '请输入账号' }]}>
           <Input />
