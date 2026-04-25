@@ -4,7 +4,7 @@ import { dashboardStats, mockOrders, mockProducts } from '../../data/mockData'
 
 function Dashboard() {
   const orderColumns = [
-    { title: '订单', dataIndex: 'id', key: 'id' },
+    { title: '订单ID', dataIndex: 'id', key: 'id' },
     { title: '姓名', dataIndex: 'customer', key: 'customer' },
     { title: '金额', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
     {
@@ -81,7 +81,7 @@ function Dashboard() {
 
       <Row gutter={16}>
         <Col span={16}>
-          <Card title="订单" style={{ height: '100%' }}>
+          <Card title="订单ID" style={{ height: '100%' }}>
             <Table
               columns={orderColumns}
               dataSource={mockOrders.slice(0, 5)}
