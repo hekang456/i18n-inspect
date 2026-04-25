@@ -1,6 +1,6 @@
 export const menuItems = [
   { id: 'dashboard', label: '仪表盘', icon: 'DashboardOutlined' },
-  { id: 'users', label: '用户管理', icon: 'UserOutlined' },
+  { id: 'users', label: '客户管理', icon: 'UserOutlined' },
   { id: 'products', label: '产品管理', icon: 'ShoppingOutlined' },
   { id: 'orders', label: '订单管理', icon: 'FileTextOutlined' },
   { id: 'analytics', label: '数据设置', icon: 'BarChartOutlined' },
