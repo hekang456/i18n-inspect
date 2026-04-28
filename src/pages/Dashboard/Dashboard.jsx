@@ -4,11 +4,11 @@ import { dashboardStats, mockOrders, mockProducts } from '../../data/mockData'
 
 function Dashboard() {
   const orderColumns = [
-    { title: '订单号', dataIndex: 'id', key: 'id' },
-    { title: '客户', dataIndex: 'customer', key: 'customer' },
+    { title: '订单ID', dataIndex: 'id', key: 'id' },
+    { title: '客户姓名', dataIndex: 'customer', key: 'customer' },
     { title: '金额', dataIndex: 'total', key: 'total', render: val => `¥${val.toLocaleString()}` },
     {
-      title: '状态',
+      title: '当前状态',
       dataIndex: 'status',
       key: 'status',
       render: status => {
@@ -17,10 +17,15 @@ function Dashboard() {
         if (status === '处理中') color = 'blue'
         if (status === '待处理') color = 'orange'
         if (status === '已取消') color = 'red'
+        if (status === '待发货') color = 'cyan'
         return <Tag color={color}>{status}</Tag>
       },
     },
-    { title: '日期', dataIndex: 'date', key: 'date', render: (date) => date.replace(/-/g, '/') },
+    {
+      title: '创建日期',
+      dataIndex: 'date',
+      key: 'date',
+    },
   ]
 
   const lowStockProducts = mockProducts.filter(p => p.stock < 60)
@@ -44,7 +49,7 @@ function Dashboard() {
             <Statistic
               title={dashboardStats[1].label}
               value={dashboardStats[1].value}
-              prefix={<ShoppingOutlined />}
+              prefix={<ShoppingOutlined style={{ color: '#ff0000' }} />}
               styles={{ content: { color: '#ff0000' } }}
             />
             <div style={{ color: '#ff0000', marginTop: 8 }}>{dashboardStats[1].change}</div>
@@ -55,10 +60,10 @@ function Dashboard() {
             <Statistic
               title={dashboardStats[2].label}
               value={dashboardStats[2].value}
-              prefix={<DollarOutlined />}
-              styles={{ content: { color: '#3f8600' } }}
+              prefix={<DollarOutlined style={{ color: '#ff0000' }} />}
+              styles={{ content: { color: '#ff0000' } }}
             />
-            <div style={{ color: '#cf1322', marginTop: 8 }}>{dashboardStats[2].change}</div>
+            <div style={{ color: '#3f8600', marginTop: 8 }}>{dashboardStats[2].change}</div>
           </Card>
         </Col>
         <Col span={6}>
@@ -69,14 +74,14 @@ function Dashboard() {
               prefix={<EyeOutlined />}
               styles={{ content: { color: '#3f8600' } }}
             />
-            <div style={{ color: '#cf1322', marginTop: 8 }}>{dashboardStats[3].change}</div>
+            <div style={{ color: '#3f8600', marginTop: 8 }}>{dashboardStats[3].change}</div>
           </Card>
         </Col>
       </Row>
 
       <Row gutter={16}>
         <Col span={16}>
-          <Card title="最近订单" style={{ height: '100%' }}>
+          <Card title="订单" style={{ height: '100%' }}>
             <Table
               columns={orderColumns}
               dataSource={mockOrders.slice(0, 5)}
@@ -86,7 +91,7 @@ function Dashboard() {
           </Card>
         </Col>
         <Col span={8}>
-          <Card title="库存预警">
+          <Card title="库存预警" style={{ height: '100%' }}>
             {lowStockProducts.map(item => (
               <div
                 key={item.id}

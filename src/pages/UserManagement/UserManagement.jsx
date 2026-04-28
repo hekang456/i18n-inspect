@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Table, Button, Input, Space, Tag, Popconfirm, Tooltip } from 'antd'
-import { SearchOutlined, EditOutlined, DeleteOutlined, UserAddOutlined } from '@ant-design/icons'
+import { SearchOutlined, DeleteOutlined, UserAddOutlined } from '@ant-design/icons'
 import { mockUsers } from '../../data/mockData'
 
 function UserManagement() {
@@ -27,7 +27,7 @@ function UserManagement() {
 
   const columns = [
     {
-      title: 'ID',
+      title: '用户ID',
       dataIndex: 'id',
       key: 'id',
       render: (id) => `#${id}`,
@@ -43,7 +43,7 @@ function UserManagement() {
       key: 'email',
     },
     {
-      title: '角色',
+      title: '人物角色',
       dataIndex: 'role',
       key: 'role',
       render: (role) => {
@@ -76,7 +76,7 @@ function UserManagement() {
         <Space size="small">
           <Tooltip title={record.status === 'active' ? '禁用' : '启用'}>
             <Button
-              type="text"
+              type="primary"
               onClick={() => toggleStatus(record.id)}
             >
               {record.status === 'active' ? '禁用' : '启用'}
@@ -102,7 +102,7 @@ function UserManagement() {
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
         <h2 style={{ margin: 0 }}>用户管理</h2>
         <Button type="primary" icon={<UserAddOutlined />}>
-          + 添加用户
+          添加用户
         </Button>
       </div>
       
