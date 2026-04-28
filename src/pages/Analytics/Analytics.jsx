@@ -19,10 +19,10 @@ const trafficSources = [
 ]
 
 const summaryStats = [
-  { label: '总销售额', value: '¥ 128,450', sub: '+15.2%', positive: true },
-  { label: '总订单数', value: '1,284', sub: '+8.6%', positive: true },
-  { label: '客单价', value: '¥ 100.04', sub: '+6.1%', positive: true },
-  { label: '退款率', value: '1.8%', sub: '-0.3%', positive: false },
+  { label: '总销售金额', value: '¥ 128,450', sub: '+15.2%', positive: true, titleColor: '#ff0000' },
+  { label: '总订单数', value: '1,284', sub: '+8.6%', positive: true, titleColor: '#ff0000' },
+  { label: '客单价', value: '¥ 100.04', sub: '+6.1%', positive: true, titleColor: '#ff0000' },
+  { label: '退款率', value: '1.8%', sub: '-0.3%', positive: true, titleColor: '#ff0000' },
 ]
 
 function Analytics() {
@@ -37,7 +37,10 @@ function Analytics() {
               <Statistic
                 title={stat.label}
                 value={stat.value}
-                valueStyle={{ color: '#3f8600' }}
+                styles={{
+                  content: { color: stat.positive ? '#3f8600' : '#cf1322' },
+                  title: { color: stat.titleColor || '#1890ff' }
+                }}
                 suffix={
                   <span style={{ fontSize: 14, color: stat.positive ? '#3f8600' : '#cf1322' }}>
                     {stat.positive ? <ArrowUpOutlined /> : <ArrowDownOutlined />} {stat.sub}
@@ -51,14 +54,14 @@ function Analytics() {
 
       <Row gutter={16}>
         <Col span={14}>
-          <Card title="月销售额趋势">
+          <Card title="月销售额趋势" style={{ height: '100%' }}>
             <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end', height: 200, padding: '0 16px' }}>
               {salesData.map((d, i) => (
                 <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <div 
-                    style={{ 
-                      width: '100%', 
-                      height: `${(d.value / maxValue) * 100}%`, 
+                  <div
+                    style={{
+                      width: '100%',
+                      height: `${(d.value / maxValue) * 100}%`,
                       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                       borderRadius: '4px 4px 0 0',
                       marginBottom: 8,
@@ -71,7 +74,7 @@ function Analytics() {
           </Card>
         </Col>
         <Col span={10}>
-          <Card title="流量来源">
+          <Card title="流量来源" style={{ height: '100%' }}>
             {trafficSources.map((src, i) => (
               <div key={i} style={{ marginBottom: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
@@ -92,7 +95,7 @@ function Analytics() {
 
       <Row style={{ marginTop: 16 }}>
         <Col span={24}>
-          <Card title="用户活跃趋势">
+          <Card title="月度用户活跃趋势">
             <svg viewBox="0 0 600 160" style={{ width: '100%', height: 200, aspectRatio: 'auto' }}>
               <defs>
                 <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
