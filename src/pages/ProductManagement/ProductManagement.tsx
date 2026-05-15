@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { Table, Button, Input, Space, Tag, Popconfirm, Progress } from 'antd'
 import { SearchOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-import { mockProducts } from '../../data/mockData'
+import { mockProducts, Product } from '../../data/mockData'
 
 function ProductManagement() {
-  const [products, setProducts] = useState(mockProducts)
-  const [search, setSearch] = useState('')
+  const [products, setProducts] = useState<Product[]>(mockProducts)
+  const [search, setSearch] = useState<string>('')
 
   const filtered = products.filter(p =>
     p.name.includes(search) || p.category.includes(search)
   )
 
-  const toggleStatus = (id) => {
+  const toggleStatus = (id: number) => {
     setProducts(prev =>
       prev.map(p =>
         p.id === id
@@ -21,7 +21,7 @@ function ProductManagement() {
     )
   }
 
-  const deleteProduct = (id) => {
+  const deleteProduct = (id: number) => {
     setProducts(prev => prev.filter(p => p.id !== id))
   }
 
@@ -61,16 +61,10 @@ function ProductManagement() {
             style={{ width: 80 }}
           />
           <span style={{ marginLeft: 8, color: stock < 40 ? '#ff4d4f' : 'inherit' }}>
-            {stock}
+            {stock} 件
           </span>
         </div>
       ),
-    },
-    {
-      title: '库存数量',
-      dataIndex: 'stock',
-      key: 'stockQuantity',
-      render: (stock) => <span>{stock} 件</span>,
     },
     {
       title: '状态',
@@ -110,20 +104,20 @@ function ProductManagement() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-        <h2 style={{ margin: 0 }}>产品管理</h2>
+      <div className="page-header">
+        <h2 className="page-title">产品管理</h2>
         <Button type="primary" icon={<PlusOutlined />}>
           添加产品
         </Button>
       </div>
-      
-      <div style={{ marginBottom: 16 }}>
+
+      <div className="search-bar">
         <Input
           placeholder="搜索产品名称/分类..."
           prefix={<SearchOutlined />}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={{ width: 300 }}
+          className="search-input"
         />
       </div>
 

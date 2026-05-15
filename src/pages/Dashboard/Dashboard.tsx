@@ -1,8 +1,19 @@
 import { Row, Col, Card, Statistic, Table, Tag, Progress } from 'antd'
 import { UserOutlined, ShoppingOutlined, DollarOutlined, EyeOutlined } from '@ant-design/icons'
-import { dashboardStats, mockOrders, mockProducts } from '../../data/mockData'
+import { dashboardStats, mockOrders, mockProducts, DashboardStat, Order, Product } from '../../data/mockData'
 
 function Dashboard() {
+  const getStatusColor = (status: Order['status']) => {
+    const statusColorMap = {
+      '已完成': 'green',
+      '处理中': 'blue',
+      '待处理': 'orange',
+      '已取消': 'red',
+      '待发货': 'cyan'
+    }
+    return statusColorMap[status] || 'default'
+  }
+
   const orderColumns = [
     { title: '订单ID', dataIndex: 'id', key: 'id' },
     { title: '客户姓名', dataIndex: 'customer', key: 'customer' },
@@ -11,15 +22,7 @@ function Dashboard() {
       title: '当前状态',
       dataIndex: 'status',
       key: 'status',
-      render: status => {
-        let color = 'default'
-        if (status === '已完成') color = 'green'
-        if (status === '处理中') color = 'blue'
-        if (status === '待处理') color = 'orange'
-        if (status === '已取消') color = 'red'
-        if (status === '待发货') color = 'cyan'
-        return <Tag color={color}>{status}</Tag>
-      },
+      render: status => <Tag color={getStatusColor(status)}>{status}</Tag>,
     },
     {
       title: '创建日期',

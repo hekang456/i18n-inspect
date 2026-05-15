@@ -1,10 +1,16 @@
 import { useState } from 'react'
 import { Form, Input, Button, message } from 'antd'
 
-function PersonalConfig() {
-  const [loading, setLoading] = useState(false)
+interface PersonalConfigFormValues {
+  account: string
+  password: string
+  confirmPassword: string
+}
 
-  const handleSubmit = async values => {
+function PersonalConfig() {
+  const [loading, setLoading] = useState<boolean>(false)
+
+  const handleSubmit = async (values: PersonalConfigFormValues) => {
     setLoading(true)
     // Mock password verification
     setTimeout(() => {
@@ -18,7 +24,7 @@ function PersonalConfig() {
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: '40px auto', backgroundColor: '#f5f5f5', padding: '20px', borderRadius: '8px' }}>
+    <div className="form-container">
       <Form name="personalConfig" onFinish={handleSubmit} autoComplete="off" labelAlign="right">
         <Form.Item label="账号" name="account" rules={[{ required: true, message: '请输入账号' }]}>
           <Input />

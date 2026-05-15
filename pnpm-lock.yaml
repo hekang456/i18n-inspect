@@ -48,6 +48,9 @@ importers:
       globals:
         specifier: ^17.4.0
         version: 17.5.0
+      stagewise:
+        specifier: ^0.12.0-beta.11
+        version: 0.12.0
       tsx:
         specifier: ^4.21.0
         version: 4.21.0
@@ -1372,6 +1375,11 @@ packages:
   source-map-js@1.2.1:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
     engines: {node: '>=0.10.0'}
+
+  stagewise@0.12.0:
+    resolution: {integrity: sha512-Tnb3Jw8Zkw7iF4SfRtBPV0BVvr4ZHxnSV+zTny9vjA+oFxmZlszO1qtrmNzI/5NU8is+HDcjh2rHxQM+5RexbQ==}
+    deprecated: stagewise CLI has been deprecated. Download the desktop app at https://stagewise.io/download
+    hasBin: true
 
   string-convert@0.2.1:
     resolution: {integrity: sha512-u/1tdPl4yQnPBjnVrmdLo9gtuLvELKsAoRapekWggdiQNvvvum+jYF329d84NAa660KQw7pB2n36KrIKVoXa3A==}
@@ -2845,6 +2853,8 @@ snapshots:
   shebang-regex@3.0.0: {}
 
   source-map-js@1.2.1: {}
+
+  stagewise@0.12.0: {}
 
   string-convert@0.2.1: {}
 

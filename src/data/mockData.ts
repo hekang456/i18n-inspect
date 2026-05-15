@@ -1,4 +1,55 @@
-export const menuItems = [
+export interface MenuItem {
+  id: string;
+  label: string;
+  icon: string;
+}
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: '管理员' | '编辑' | '用户';
+  status: 'active' | 'inactive';
+  createdAt: string;
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  price: number;
+  stock: number;
+  category: string;
+  status: 'active' | 'inactive';
+}
+
+export interface Order {
+  id: string;
+  customer: string;
+  total: number;
+  items: number;
+  status: '已完成' | '处理中' | '待发货' | '已取消';
+  date: string;
+}
+
+export interface DashboardStat {
+  label: string;
+  value: string;
+  change: string;
+  positive: boolean;
+}
+
+export interface AnalyticsDataPoint {
+  month: string;
+  value: number;
+}
+
+export interface TrafficSource {
+  name: string;
+  percent: number;
+  color: string;
+}
+
+export const menuItems: MenuItem[] = [
   { id: 'dashboard', label: '仪表盘', icon: 'DashboardOutlined' },
   { id: 'users', label: '客户管理', icon: 'UserOutlined' },
   { id: 'products', label: '产品管理', icon: 'ShoppingOutlined' },
@@ -8,7 +59,7 @@ export const menuItems = [
   { id: 'personalConfig', label: '个人设置', icon: 'MailOutlined' },
 ]
 
-export const mockUsers = [
+export const mockUsers: User[] = [
   {
     id: 1,
     name: '河三',
@@ -59,7 +110,7 @@ export const mockUsers = [
   },
 ]
 
-export const mockProducts = [
+export const mockProducts: Product[] = [
   { id: 1, name: '超级笔记本', price: 5999, stock: 50, category: '电子产品', status: 'active' },
   { id: 2, name: '无线鼠标', price: 99, stock: 200, category: '配件', status: 'active' },
   { id: 3, name: '机械键盘', price: 399, stock: 100, category: '配件', status: 'active' },
@@ -69,7 +120,7 @@ export const mockProducts = [
   { id: 7, name: '洗衣机', price: 3999, stock: 43, category: '电子产品', status: 'active' },
 ]
 
-export const mockOrders = [
+export const mockOrders: Order[] = [
   { id: 'ORD001', customer: '张三', total: 5999, items: 1, status: '已完成', date: '2026-02-16' },
   { id: 'ORD002', customer: '李四', total: 498, items: 2, status: '处理中', date: '2024-01-14' },
   { id: 'ORD003', customer: '王五', total: 1299, items: 1, status: '处理中', date: '2024-01-14' },
@@ -78,7 +129,7 @@ export const mockOrders = [
   { id: 'ORD006', customer: '孙八', total: 399, items: 1, status: '已取消', date: '2024-01-12' },
 ]
 
-export const dashboardStats = [
+export const dashboardStats: DashboardStat[] = [
   { label: '用户总数', value: '567', change: '+15%', positive: true },
   { label: '订单数', value: '10033', change: '+15%', positive: true },
   { label: '销售额', value: '¥12,345', change: '+30%', positive: true },

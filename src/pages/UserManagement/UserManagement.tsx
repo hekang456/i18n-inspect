@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { Table, Button, Input, Space, Tag, Popconfirm, Tooltip } from 'antd'
 import { SearchOutlined, DeleteOutlined, UserAddOutlined } from '@ant-design/icons'
-import { mockUsers } from '../../data/mockData'
+import { mockUsers, User } from '../../data/mockData'
 
 function UserManagement() {
-  const [users, setUsers] = useState(mockUsers)
-  const [search, setSearch] = useState('')
+  const [users, setUsers] = useState<User[]>(mockUsers)
+  const [search, setSearch] = useState<string>('')
 
   const filtered = users.filter(user =>
     user.name.includes(search) || user.email.includes(search)
   )
 
-  const toggleStatus = (id) => {
+  const toggleStatus = (id: number) => {
     setUsers(prev =>
       prev.map(u =>
         u.id === id
@@ -21,7 +21,7 @@ function UserManagement() {
     )
   }
 
-  const deleteUser = (id) => {
+  const deleteUser = (id: number) => {
     setUsers(prev => prev.filter(u => u.id !== id))
   }
 
@@ -47,11 +47,12 @@ function UserManagement() {
       dataIndex: 'role',
       key: 'role',
       render: (role) => {
-        let color = 'default'
-        if (role === '管理员') color = 'red'
-        if (role === '编辑') color = 'blue'
-        if (role === '用户') color = 'green'
-        return <Tag color={color}>{role}</Tag>
+        const roleColorMap = {
+          '管理员': 'red',
+          '编辑': 'blue',
+          '用户': 'green'
+        }
+        return <Tag color={roleColorMap[role] || 'default'}>{role}</Tag>
       },
     },
     {
@@ -99,20 +100,20 @@ function UserManagement() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-        <h2 style={{ margin: 0 }}>用户管理</h2>
+      <div className="page-header">
+        <h2 className="page-title">用户管理</h2>
         <Button type="primary" icon={<UserAddOutlined />}>
           添加用户
         </Button>
       </div>
-      
-      <div style={{ marginBottom: 16 }}>
+
+      <div className="search-bar">
         <Input
           placeholder="搜索用户名/邮箱..."
           prefix={<SearchOutlined />}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={{ width: 300 }}
+          className="search-input"
         />
       </div>
 

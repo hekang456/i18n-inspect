@@ -11,3 +11,64 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/* 页面标题和搜索区域 */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.search-bar {
+  margin-bottom: 16px;
+}
+
+.search-input {
+  width: 300px;
+}
+
+/* 表格样式 */
+.page-table {
+  margin-top: 16px;
+}
+
+/* 表单样式 */
+.form-container {
+  max-width: 400px;
+  margin: 40px auto;
+  background-color: #f5f5f5;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+/* 卡片布局 */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .search-input {
+    width: 100%;
+  }
+
+  .form-container {
+    margin: 20px auto;
+    padding: 16px;
+  }
+}

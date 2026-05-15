@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Table, Button, Input, Space, Tag, Radio } from 'antd'
 import { SearchOutlined, DownloadOutlined, EyeOutlined, CheckOutlined } from '@ant-design/icons'
-import { mockOrders } from '../../data/mockData'
+import { mockOrders, Order } from '../../data/mockData'
 
 const statusList = ['全部', '已完成', '处理中', '待发货', '已取消']
 
 function OrderManagement() {
-  const [orders, setOrders] = useState(mockOrders)
-  const [search, setSearch] = useState('')
-  const [filterStatus, setFilterStatus] = useState('全部')
+  const [orders, setOrders] = useState<Order[]>(mockOrders)
+  const [search, setSearch] = useState<string>('')
+  const [filterStatus, setFilterStatus] = useState<string>('全部')
 
   const filtered = orders.filter(order => {
     const matchSearch = order.id.includes(search) || order.customer.includes(search)
@@ -16,23 +16,18 @@ function OrderManagement() {
     return matchSearch && matchStatus
   })
 
-  const updateStatus = (id, newStatus) => {
+  const updateStatus = (id: string, newStatus: Order['status']) => {
     setOrders(prev => prev.map(o => (o.id === id ? { ...o, status: newStatus } : o)))
   }
 
-  const getStatusColor = status => {
-    switch (status) {
-      case '已完成':
-        return 'success'
-      case '处理中':
-        return 'processing'
-      case '待发货':
-        return 'warning'
-      case '已取消':
-        return 'error'
-      default:
-        return 'default'
+  const getStatusColor = (status: Order['status']) => {
+    const statusColorMap = {
+      '已完成': 'success',
+      '处理中': 'processing',
+      '待发货': 'warning',
+      '已取消': 'error'
     }
+    return statusColorMap[status] || 'default'
   }
 
   const columns = [
@@ -103,15 +98,8 @@ function OrderManagement() {
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 16,
-        }}
-      >
-        <h2 style={{ margin: 0 }}>订单管理</h2>
+      <div className="page-header">
+        <h2 className="page-title">订单管理</h2>
         <Button type="primary" icon={<DownloadOutlined />}>
           导出订单
         </Button>
@@ -123,7 +111,7 @@ function OrderManagement() {
           prefix={<SearchOutlined />}
           value={search}
           onChange={e => setSearch(e.target.value)}
-          style={{ width: 300 }}
+          className="search-input"
         />
         <Radio.Group value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
           {statusList.map(s => (
