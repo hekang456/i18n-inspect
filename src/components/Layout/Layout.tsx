@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Layout, Menu, theme, Drawer } from 'antd'
+import { Layout, Menu, Drawer } from 'antd'
+import { useLocation, useNavigate, Outlet } from 'react-router-dom'
 import {
   DashboardOutlined,
   UserOutlined,
@@ -17,7 +18,7 @@ import { menuItems } from '../../data/mockData'
 
 const { Header, Sider, Content } = Layout
 
-const iconMap = {
+const iconMap: Record<string, React.ReactNode> = {
   DashboardOutlined: <DashboardOutlined />,
   UserOutlined: <UserOutlined />,
   ShoppingOutlined: <ShoppingOutlined />,
@@ -27,20 +28,16 @@ const iconMap = {
   MailOutlined: <MailOutlined />,
 }
 
-function AntLayout({ children, activeMenu, onMenuChange }) {
+function AntLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const [drawerVisible, setDrawerVisible] = useState(false)
-  const {
-    token: { colorBgContainer, borderRadiusLG },
-  } = theme.useToken()
+  const location = useLocation()
+  const navigate = useNavigate()
 
-  const showDrawer = () => {
-    setDrawerVisible(true)
-  }
+  const activeKey = menuItems.find(item => item.path === location.pathname)?.id || 'dashboard'
 
-  const closeDrawer = () => {
-    setDrawerVisible(false)
-  }
+  const showDrawer = () => setDrawerVisible(true)
+  const closeDrawer = () => setDrawerVisible(false)
 
   const menuItemsWithIcons = menuItems.map(item => ({
     key: item.id,
@@ -64,9 +61,12 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
         <Menu
           theme="dark"
           mode="inline"
-          selectedKeys={[activeMenu]}
+          selectedKeys={[activeKey]}
           items={menuItemsWithIcons}
-          onClick={({ key }) => onMenuChange(key)}
+          onClick={({ key }) => {
+            const target = menuItems.find(item => item.id === key)
+            if (target) navigate(target.path)
+          }}
         />
       </Sider>
       <Layout>
@@ -81,7 +81,7 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
         >
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <button
-              type="text"
+              type="button"
               onClick={() => setCollapsed(!collapsed)}
               style={{
                 fontSize: '16px',
@@ -96,7 +96,7 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
               {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             </button>
             <h2 style={{ margin: 0, fontSize: 18, color: 'white' }}>
-              {menuItems.find(item => item.id === activeMenu)?.label || '仪表盘'}
+              {menuItems.find(item => item.id === activeKey)?.label || '仪表盘'}
             </h2>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, color: 'white' }}>
@@ -115,19 +115,17 @@ function AntLayout({ children, activeMenu, onMenuChange }) {
           onClose={closeDrawer}
           open={drawerVisible}
           width={480}
-        >
-          {/* Content will be added here */}
-        </Drawer>
+        />
         <Content
           style={{
             margin: '24px 16px',
             padding: 24,
             minHeight: 280,
-            background: colorBgContainer,
-            borderRadius: borderRadiusLG,
+            background: '#fff',
+            borderRadius: 8,
           }}
         >
-          {children}
+          <Outlet />
         </Content>
       </Layout>
     </Layout>

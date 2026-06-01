@@ -1,62 +1,63 @@
 export interface MenuItem {
-  id: string;
-  label: string;
-  icon: string;
+  id: string
+  label: string
+  icon: string
+  path: string
 }
 
 export interface User {
-  id: number;
-  name: string;
-  email: string;
-  role: '管理员' | '编辑' | '用户';
-  status: 'active' | 'inactive';
-  createdAt: string;
+  id: number
+  name: string
+  email: string
+  role: '管理员' | '编辑' | '用户'
+  status: 'active' | 'inactive'
+  createdAt: string
 }
 
 export interface Product {
-  id: number;
-  name: string;
-  price: number;
-  stock: number;
-  category: string;
-  status: 'active' | 'inactive';
+  id: number
+  name: string
+  price: number
+  stock: number
+  category: string
+  status: 'active' | 'inactive'
 }
 
 export interface Order {
-  id: string;
-  customer: string;
-  total: number;
-  items: number;
-  status: '已完成' | '处理中' | '待发货' | '已取消';
-  date: string;
+  id: string
+  customer: string
+  total: number
+  items: number
+  status: '已完成' | '处理中' | '待发货' | '已取消'
+  date: string
 }
 
 export interface DashboardStat {
-  label: string;
-  value: string;
-  change: string;
-  positive: boolean;
+  label: string
+  value: string
+  change: string
+  positive: boolean
 }
 
 export interface AnalyticsDataPoint {
-  month: string;
-  value: number;
+  month: string
+  value: number
 }
 
 export interface TrafficSource {
-  name: string;
-  percent: number;
-  color: string;
+  name: string
+  percent: number
+  color: string
 }
 
 export const menuItems: MenuItem[] = [
-  { id: 'dashboard', label: '仪表盘', icon: 'DashboardOutlined' },
-  { id: 'users', label: '客户管理', icon: 'UserOutlined' },
-  { id: 'products', label: '产品管理', icon: 'ShoppingOutlined' },
-  { id: 'orders', label: '订单管理', icon: 'FileTextOutlined' },
-  { id: 'analytics', label: '数据设置', icon: 'BarChartOutlined' },
-  { id: 'settings', label: '系统管理', icon: 'SettingOutlined' },
-  { id: 'personalConfig', label: '个人设置', icon: 'MailOutlined' },
+  { id: 'dashboard', label: '仪表盘', icon: 'DashboardOutlined', path: '/dashboard' },
+  { id: 'users', label: '客户管理', icon: 'UserOutlined', path: '/users' },
+  { id: 'products', label: '产品管理', icon: 'ShoppingOutlined', path: '/products' },
+  { id: 'orders', label: '订单管理', icon: 'FileTextOutlined', path: '/orders' },
+  { id: 'analytics', label: '数据设置', icon: 'BarChartOutlined', path: '/analytics' },
+  { id: 'settings', label: '系统管理', icon: 'SettingOutlined', path: '/settings' },
+  { id: 'personalConfig', label: '个人设置', icon: 'MailOutlined', path: '/personal-config' },
 ]
 
 export const mockUsers: User[] = [
