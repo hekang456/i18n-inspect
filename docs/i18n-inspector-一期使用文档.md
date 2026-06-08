@@ -47,26 +47,58 @@
 
 ### 2.2 接入方式（Vite + React 项目）
 
-`@vitejs/plugin-react` 内部跑的就是 babel，所以直接通过它的 `babel.plugins` 选项注入即可，不引入额外编译开销：
+> 早期 `@vitejs/plugin-react` 内部跑 babel，可直接用它的 `babel.plugins` 注入。但 **v6 起已切换到 oxc，不再接受 `babel.plugins`**。因此本仓库改为一个**独立的轻量 vite 插件** `vite-plugin-i18n-mark`：在 plugin-react 之前用 `@babel/core` 单独跑一遍 i18n-mark 改写，再交给后续转换。业务代码同样零改动。
 
 ```js
 // vite.config.js
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import i18nMark from './plugins/babel-plugin-i18n-mark.js'
+import i18nMark from './plugins/vite-plugin-i18n-mark.js'
 
 export default defineConfig({
   plugins: [
-    react({
-      babel: {
-        plugins: [i18nMark], // 仅此一行
-      },
-    }),
+    i18nMark(), // 必须在 react() 之前
+    react(),
   ],
 })
 ```
 
-> 若项目用的是 `@vitejs/plugin-react-swc`（SWC 而非 babel），切回 `@vitejs/plugin-react` 即可，对开发体验影响很小。
+vite 插件本体（约 30 行，仅做「筛 .jsx/.tsx → 跑 babel 改写」）：
+
+```js
+// plugins/vite-plugin-i18n-mark.js
+import * as babel from '@babel/core'
+import i18nMark from './babel-plugin-i18n-mark.js'
+
+const FILE_RE = /\.[jt]sx$/
+
+export default function vitePluginI18nMark() {
+  return {
+    name: 'vite-plugin-i18n-mark',
+    enforce: 'pre', // 在 plugin-react / oxc 之前
+    async transform(code, id) {
+      const pure = id.split('?')[0]
+      if (!FILE_RE.test(pure)) return null
+      if (pure.includes('/node_modules/')) return null
+      if (!code.includes('t(')) return null // 没有 t( 直接跳过，省开销
+
+      const isTS = /\.tsx?$/.test(pure)
+      const result = await babel.transformAsync(code, {
+        babelrc: false,
+        configFile: false,
+        filename: pure,
+        sourceMaps: true,
+        parserOpts: { plugins: isTS ? ['jsx', 'typescript'] : ['jsx'] },
+        plugins: [i18nMark],
+      })
+      if (!result || result.code == null) return null
+      return { code: result.code, map: result.map }
+    },
+  }
+}
+```
+
+> 若项目仍用旧版 `@vitejs/plugin-react`（v4 内部走 babel），也可直接 `react({ babel: { plugins: [i18nMark] } })`，省去独立 vite 插件。两条路效果一致，按所用版本择一。
 
 ### 2.3 babel 插件做了什么（最小版示意）
 
@@ -113,7 +145,7 @@ export default function ({ types: t }) {
 
 ### 2.4 改造量与注意事项
 
-- **业务代码 100% 零改动**：只在 `vite.config.js` 加一行插件注册。
+- **业务代码 100% 零改动**：只在 `vite.config.js` 注册一个插件（`i18nMark()`，放在 `react()` 之前）。
 - **`t` 函数不动**，仍返回纯字符串；所有 `t()` 当字符串用的场景不受影响。
 - **标记常驻**：`data-i18n-key` 是不可见属性，不占布局、不污染文本、不影响 SEO；是否弹窗由扩展开关控制。
 - **覆盖范围**：插件只处理 `t('字面量', …)` 这种**首参为字符串字面量**的形态，覆盖绝大多数场景。
@@ -153,7 +185,7 @@ export default function ({ types: t }) {
 | ------------------- | ------------------------------------ | ------------------------------- |
 | **Open API Base**   | 多语言平台 Open API 根地址           | `https://i18n-platform.com/api` |
 | **Token**           | 调用 Open API 的鉴权 token（Bearer） | `xxxxx`                         |
-| **当前语言 locale** | 要编辑的目标语言                     | `zh`                            |
+| **默认语言 locale** | 弹窗打开时默认选中的语言，弹窗内按钮组可随时切换 | `zh`                            |
 | **启用 Inspect**    | 勾选后才会响应 hover                 | ☑                               |
 
 点 **保存**。配置存在 `chrome.storage.sync`，content script 监听变更即时生效。
@@ -163,11 +195,13 @@ export default function ({ types: t }) {
 ### 3.3 日常使用
 
 1. 打开目标页面（dev / staging / 线上均可）。
-2. 鼠标 **hover** 到任意文案上 → 弹出浮层。
-3. 浮层显示：**key** + 当前语言译文（可编辑）+ 其他语言译文。
-4. 修改译文 → 点 **保存** → 提示「已保存 ✓（刷新页面生效）」。
-5. **刷新页面** 查看最新译文。
+2. 鼠标 **hover** 到任意文案上 → 在鼠标位置弹出浮层。
+3. 浮层结构：**key** + **语言按钮组**（中文 / English / 日本語 / 한국어）+ 当前选中语言的译文输入框 + 保存。
+4. 点语言按钮切换要编辑的语言，输入框跟随切换；缺失译文的语言按钮带「·缺」标记，可直接补录。
+5. 修改译文 → 点 **保存** → 提示「已保存 ✓（刷新页面生效）」；弹窗保持打开，可继续切到其他语言改。
+6. **刷新页面** 查看最新译文。
 
+> 支持语言由运行时的 `SUPPORTED_LOCALES` 驱动，新增 fr/de 等只需在词典与该数组追加，弹窗按钮组自动多出对应项。
 > 不想再看到弹窗时，点扩展图标取消勾选「启用 Inspect」即可。
 
 ---
@@ -182,9 +216,10 @@ export default function ({ types: t }) {
 GET {apiBase}/translations?key={key}
 Authorization: Bearer {token}
 
-期望返回：
-{ "translations": { "zh": "欢迎回来", "en": "Welcome back" } }
+期望返回（一次性返回该 key 的全部语言译文）：
+{ "translations": { "zh": "欢迎回来", "en": "Welcome back", "ja": "おかえりなさい", "ko": "다시 오신 것을 환영합니다" } }
 
+缺失的语言可省略或给空串，弹窗会以「·缺」标记并允许补录。
 兼容：若只返回单语言 { "value": "欢迎回来" }，扩展也能展示当前语言。
 ```
 

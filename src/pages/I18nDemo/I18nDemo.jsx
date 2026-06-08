@@ -1,6 +1,7 @@
-import { Card, Row, Col, Statistic, Input, Button, Space, Switch } from 'antd'
+import { Card, Row, Col, Statistic, Input, Button, Space, Select } from 'antd'
 import { useT } from '../../i18n/useT'
 import { t, setLocale } from '../../i18n'
+import { SUPPORTED_LOCALES } from '../../i18n/dictionary'
 
 // 演示页（一期）：业务代码完全不动，按最自然的 React 写法即可。
 // 编译期由 babel-plugin-i18n-mark 自动给 t('字面量') 调用注入 data-i18n-key：
@@ -14,11 +15,11 @@ export default function I18nDemo() {
     <div style={{ padding: 24 }}>
       <Space style={{ marginBottom: 16 }}>
         <span>语言：</span>
-        <Switch
-          checkedChildren="EN"
-          unCheckedChildren="中"
-          checked={locale === 'en'}
-          onChange={v => setLocale(v ? 'en' : 'zh')}
+        <Select
+          value={locale}
+          onChange={setLocale}
+          style={{ width: 140 }}
+          options={SUPPORTED_LOCALES.map(l => ({ value: l.code, label: `${l.label} (${l.code})` }))}
         />
       </Space>
 
