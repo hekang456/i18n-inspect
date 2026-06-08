@@ -1,0 +1,59 @@
+.i18n-inspector-popup {
+  position: fixed;
+  z-index: 2147483647;
+  width: 320px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  padding: 14px;
+  font-size: 13px;
+  color: #333;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+.i18n-inspector-popup .i18n-hd {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  color: #1677ff;
+  margin-bottom: 8px;
+}
+.i18n-inspector-popup .i18n-close { cursor: pointer; color: #999; }
+.i18n-inspector-popup .i18n-key {
+  display: block;
+  background: #f5f5f5;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  word-break: break-all;
+}
+.i18n-inspector-popup .i18n-ta {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 60px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 6px;
+}
+.i18n-inspector-popup .i18n-cur { color: #666; margin-bottom: 4px; }
+.i18n-inspector-popup .i18n-others {
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 6px;
+  word-break: break-all;
+}
+.i18n-inspector-popup .i18n-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.i18n-inspector-popup .i18n-save {
+  background: #1677ff;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.i18n-inspector-popup .i18n-msg { font-size: 12px; color: #52c41a; }

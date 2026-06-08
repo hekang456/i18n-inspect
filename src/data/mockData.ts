@@ -58,6 +58,7 @@ export const menuItems: MenuItem[] = [
   { id: 'analytics', label: '数据设置', icon: 'BarChartOutlined', path: '/analytics' },
   { id: 'settings', label: '系统管理', icon: 'SettingOutlined', path: '/settings' },
   { id: 'personalConfig', label: '个人设置', icon: 'MailOutlined', path: '/personal-config' },
+  { id: 'i18nDemo', label: 'i18n 调试演示', icon: 'GlobalOutlined', path: '/i18n-demo' },
 ]
 
 export const mockUsers: User[] = [

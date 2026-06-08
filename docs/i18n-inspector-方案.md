@@ -1,0 +1,450 @@
+# i18n 翻译运维技术方案（悬停即改 · 分两期）
+
+> **第一期**：浏览器插件实现「hover 文案 → 看 key → 就地改译文」；
+> **第二期**：在此基础上叠加「拆 Key + 提 MR + 飞书通知」，解决一个 key 多处引用、本处需独立文案的场景。
+
+---
+
+## 一、背景与目标
+
+### 背景
+
+- 多语言由平台统一配置，一个 `key` 对应多语言译文，代码中通过 `t('key')` 调用。
+- 痛点：改译文需「复制文本 → 平台搜索 → 找 key → 改」，且**页面上看不到 key**。
+
+### 目标
+
+| 编号 | 目标                                                              |
+| ---- | ----------------------------------------------------------------- |
+| G1   | hover `t()` 渲染的文案，弹窗显示 key                              |
+| G2   | 弹窗内**直接改译文**（影响所有引用），调 Open API 落库            |
+| G3   | 某 key 多处引用、本处文案不合适时，**只改本处**：拆新 key + 提 MR |
+| G4   | **开发环境**：直接打开源码到调用行，开发手动改                    |
+| G5   | **线上环境**：填新 key/译文 → 选人 → 提 MR → 飞书通知创建成功     |
+| G6   | 同时兼容 CSR / SSR，对普通线上用户零影响                          |
+
+---
+
+## 一·五、分期规划
+
+整体方案拆为两期独立交付，第一期可单独上线产生价值，第二期在其基础上叠加。
+
+### 第一期：浏览器插件「悬停即改译文」
+
+> 目标：解决最高频痛点——hover 看 key + 就地改译文。**不涉及任何代码改动 / 提 MR**。
+
+| 范围       | 内容                                                              |
+| ---------- | ----------------------------------------------------------------- |
+| 覆盖目标   | G1、G2、G6                                                        |
+| 核心能力   | hover 显示 key → 编辑当前译文 → 调 Open API 落库 → 页面热更新     |
+| 依赖标记   | 仅需 `data-i18n-key`（运行时事实，承载实际渲染的 key）            |
+| 依赖接口   | 多语言平台 Open API（查询 / 修改译文）、登录态鉴权                |
+| 形态       | 浏览器扩展（MV3）+ 运行时打 `data-i18n-key` 标记                  |
+| **不包含** | callsite id、callsite 清单、构建插件、Git API、人员接口、飞书通知 |
+
+第一期落地后，译者/产品装上扩展即可在任意环境改译文，无需触碰代码与发布流程。
+
+### 第二期：拆 Key + 提 MR + 飞书通知
+
+> 目标：解决「一个 key 多处引用、本处文案不合适」——拆新 key 并自动改代码提 MR。
+
+| 范围     | 内容                                                                       |
+| -------- | -------------------------------------------------------------------------- |
+| 覆盖目标 | G3、G4、G5                                                                 |
+| 核心能力 | 拆 key（dev 打开源码 / 线上新建）→ 选人 → 提 MR → 飞书通知                 |
+| 新增标记 | `data-i18n-cs`（构建期事实，定位源码调用点）                               |
+| 新增依赖 | 构建插件产出 callsite 清单（含 commit SHA）、Git API、人员接口、飞书机器人 |
+| 形态     | 在第一期扩展弹窗中新增「仅改本处」入口 + 新建面板 + 构建期插件             |
+
+### 两期对照
+
+| 维度           | 第一期（插件改译文） | 第二期（拆 key 提 MR）      |
+| -------------- | -------------------- | --------------------------- |
+| 改什么         | 多语言平台**数据**   | **源代码** + 新 key 数据    |
+| DOM 标记       | `data-i18n-key`      | 增加 `data-i18n-cs`         |
+| 是否需构建插件 | 否                   | 是（注入 cs + 产出清单）    |
+| 外部依赖       | Open API             | + Git API / 人员接口 / 飞书 |
+| 独立上线       | 可                   | 依赖第一期标记与弹窗框架    |
+
+> 下文第三章起的完整设计为两期合并视图；**第一期实施时只取与 `data-i18n-key`、Open API、弹窗「改译文」相关的部分**，callsite / 清单 / 提 MR / 飞书等内容归入第二期。
+
+---
+
+## 二、名词约定
+
+| 术语                   | 含义                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| **key**                | 多语言条目标识，如 `dashboard.welcome`                                             |
+| **callsite（调用点）** | 源码中一次具体的 `t()` 调用，定位为 `file:line:col`；一个 key 可有多个 callsite    |
+| **callsite id**        | 调用点短 id（如 `c_8f3a1`），注入 DOM，对应清单一条记录                            |
+| **callsite 清单**      | 构建产物 `i18n-callsites.json`，记录 `id → {key, file, line, col}` 及 `commit SHA` |
+
+---
+
+## 三、整体架构
+
+```
+┌──────────────────────── 业务页面 (dev / 线上) ────────────────────────┐
+│  i18n 运行时                                                           │
+│    t(key)            → 纯净字符串（无任何隐藏字符）                      │
+│    <T k=.. />        → <span data-i18n-key=.. data-i18n-cs=..>文案</span> │
+│    tAttr(key)        → 属性场景：宿主元素挂 data-i18n-key / data-i18n-cs  │
+│                                                                        │
+│  构建期 babel/vite 插件                                                 │
+│    ① 给 t()/<T> 注入 callsite id   ② 产出 i18n-callsites.json           │
+│    ③ 注入环境标识 __I18N_ENV__                                          │
+└───────────────────────────────┬────────────────────────────────────────┘
+                                 │ hover 解析 data-i18n-key / data-i18n-cs
+                                 ▼
+┌──────────────────────── Inspector（页内组件 / 浏览器扩展）────────────────┐
+│  开关只控制弹窗；标记常驻                                                  │
+│  弹窗两类动作：                                                           │
+│    [改译文] ──────────────► Open API 写库（dev & 线上通用）               │
+│    [仅改本处] ── dev  ────► 打开源码到 file:line:col（code-inspector）     │
+│               └─ 线上 ───► 新建流程（填 key/值 + 选人 + 提 MR + 飞书通知）  │
+└───────────────────────────────┬────────────────────────────────────────┘
+                                 ▼
+        ┌────────────┬─────────────┬──────────────┬──────────────┐
+        │ Open API   │  人员接口    │   Git API     │  飞书机器人   │
+        │ (建/改 key)│ (选用户)     │ (改行/建MR)   │ (创建成功通知) │
+        └────────────┴─────────────┴──────────────┴──────────────┘
+```
+
+---
+
+## 四、难点分析
+
+| 难点                                 | 说明                               | 解法                                                       |
+| ------------------------------------ | ---------------------------------- | ---------------------------------------------------------- |
+| **D1 渲染后丢 key**                  | `t('x')` 渲染后 DOM 只剩文本       | 构建期/组件给 DOM 注入 `data-i18n-key`                     |
+| **D2 字符串场景无文本节点**          | placeholder/title 无可包裹的子节点 | key 挂到**宿主元素**属性上（`tAttr`）                      |
+| **D3 一个 key 多处引用，定位"本处"** | key→位置一对多                     | 引入 **callsite id**，构建期为每次调用注入唯一 id          |
+| **D4 线上无源码，如何提 MR**         | 静态部署拿不到 file:line           | **callsite 清单 + 部署 commit SHA**，Git API 基于 SHA 改行 |
+| **D5 行号漂移**                      | 部署后源码可能已变                 | 清单绑定 commit SHA，提 MR 一律基于该 SHA 拉文件           |
+| **D6 SSR/SEO 污染**                  | 隐藏字符进对外 HTML                | **纯 DOM 属性方案，`t()` 返回纯净字符串**                  |
+
+---
+
+## 五、关键方案对比
+
+### 5.1 「渲染文本 → key」映射方式
+
+| 方案         | 原理                         | 取舍                                    | 结论             |
+| ------------ | ---------------------------- | --------------------------------------- | ---------------- |
+| 零宽字符编码 | key 编码成不可见字符塞进文本 | 污染 `t()` 结果、SSR/SEO、复制          | 已弃用           |
+| **DOM 属性** | key 写入 `data-i18n-key`     | 文本场景多一层 span；属性场景挂宿主元素 | **采用（统一）** |
+| 反向查表     | 文本反查 key                 | 重复值/插值失准                         | 否               |
+
+> **决策**：统一 DOM 属性。文本场景包 `<span>`（已确认可接受），属性场景挂宿主元素，二者都以 `data-i18n-key` 承载。
+
+### 5.2 源码定位方式
+
+| 方案                                    | 可行性                                                    |
+| --------------------------------------- | --------------------------------------------------------- |
+| 运行时 `Error().stack` + sourcemap 反查 | 否：生产 stack 压缩、性能差、sourcemap 不公开             |
+| **构建期注入 callsite id + 清单**       | 是：唯一可靠，与项目已用的 `code-inspector-plugin` 同思路 |
+
+### 5.3 环境分流（拆 key 动作）
+
+|             | 开发环境                           | 线上环境                                      |
+| ----------- | ---------------------------------- | --------------------------------------------- |
+| 是否有源码  | 有                                 | 无                                            |
+| 拆 key 动作 | **直接打开源码到调用行**，开发手改 | **新建流程**：填 key/值 + 选人 + 提 MR + 飞书 |
+| 依赖        | code-inspector launch 服务         | callsite 清单 + Git API + 人员接口 + 飞书     |
+
+> **环境判断**：构建期注入 `__I18N_ENV__`（dev/prod），具体判断逻辑由代码库自行决定（"有就行"）。
+
+---
+
+## 六、详细流程
+
+### 6.1 改译文（影响所有引用）— dev & 线上通用
+
+```
+hover → 弹窗显示 key + 当前译文 + 其他语言
+      → 编辑译文 → 保存
+      → Open API 写库 → 页面热更新（dev: HMR；线上: 提示刷新/拉增量）
+```
+
+### 6.2 拆 key — 开发环境
+
+```
+hover → 弹窗 → [仅改本处]
+      → 读 data-i18n-cs → 查 callsite 清单 → file:line:col
+      → 唤起 vscode://file/{file}:{line}:{col}（或 code-inspector launch 服务）
+      → 编辑器跳到 t('dashboard.welcome') 那一行 → 开发手动改 key + 译文 → 正常提交
+```
+
+### 6.3 拆 key — 线上环境（核心）
+
+```
+hover → 弹窗 → [仅改本处 → 新建]
+  │
+  ├─ 1. 用户填写：新 key + 新译文（均由用户命名/输入）
+  ├─ 2. 选人：调【人员接口】搜索并选择一个用户（产品 or 开发）
+  ├─ 3. 提交 → 后端串联：
+  │      a. Open API：新建 newKey + 写入译文
+  │      b. 查 callsite 清单 → file:line:col + 部署 commit SHA
+  │      c. Git API：基于 SHA 拉该文件 → 精确替换该调用 t('old' → 'new')
+  │             → 建分支 → 提 MR（指派/关联所选用户）
+  ├─ 4. 飞书机器人通知所选用户：变更说明 + 页面路径 + 源码位置 + MR 链接
+  └─ 5. 返回 MR 链接给操作者（MR 后续流转不在本方案范围）
+```
+
+---
+
+## 七、DOM 标记规范
+
+```html
+<!-- 文本场景 -->
+<span data-i18n-key="dashboard.welcome" data-i18n-cs="c_8f3a1">欢迎回来，Alice</span>
+
+<!-- 字符串属性场景：宿主元素承载 -->
+<input data-i18n-key="dashboard.searchPlaceholder" data-i18n-cs="c_5d2e9" placeholder="搜索…" />
+```
+
+- **标记常驻**：不受 inspect 开关控制；开关只决定 inspector 是否响应 hover。
+- `data-i18n-key`：定位 key（用于改译文）。
+- `data-i18n-cs`：定位 callsite（用于拆 key / 提 MR / 打开源码）。
+
+### 7.1 为什么 `data-i18n-key` 不能被 `data-i18n-cs` 取代
+
+清单结构是 `cs → {key, file, line, col}`，看似有了 `data-i18n-cs` 就能反查出 key，`data-i18n-key` 显得冗余。但二者性质不同、在「动态 key」场景会分叉，不能互相替代：
+
+| 属性            | 性质                               | 用途                      | 缺失后果                              |
+| --------------- | ---------------------------------- | ------------------------- | ------------------------------------- |
+| `data-i18n-key` | **运行时事实**（实际渲染出的 key） | 改译文、动态 key 定位     | 动态 key 改译文失效；改译文强依赖清单 |
+| `data-i18n-cs`  | **构建期事实**（源码调用点）       | 拆 key / 提 MR / 打开源码 | 无法定位源码                          |
+
+**分叉场景 1：动态 key（关键）**
+
+```jsx
+t(`menu.${id}`) // 运行时真实 key = "menu.5"
+```
+
+- 调用点 `cs` 固定，但构建期静态分析只能拿到模板 `menu.${id}`，**清单里存不了确定的 key**。
+- `data-i18n-key` 承载的是运行时真正渲染的 `menu.5` → 改译文可用；
+- 仅靠 `cs` + 清单 **反推不出 `menu.5`**，去掉 `data-i18n-key` 会导致动态 key 的「改译文」直接失效。
+
+**分叉场景 2：改译文不应依赖清单**
+
+`data-i18n-key` 在 DOM 上时，最高频的「改译文」无需加载 callsite 清单即可工作；若只留 `cs`，每次 hover 都得先拉清单查 key，多一层依赖与延迟。
+
+**结论**：`data-i18n-key` 仅多几十字节属性，却换来「动态 key 支持」与「改译文解耦清单」两项收益，应予保留。仅当项目**完全无动态 key** 且可接受改译文依赖清单时，才考虑精简掉 `data-i18n-key`。
+
+---
+
+## 八、构建期注入与 callsite 清单
+
+### 8.1 babel/vite 插件职责
+
+1. 改写每个 `t()` / `<T>` 调用，分配唯一 `callsite id`，注入到 DOM 属性。
+2. 收集所有调用点，产出 `i18n-callsites.json`（**不进 JS bundle**，按需拉取）。
+3. 注入 `__I18N_ENV__`、`__I18N_COMMIT__`。
+
+### 8.2 清单结构
+
+```json
+{
+  "commit": "a1b2c3d",
+  "repo": "git@xxx/web.git",
+  "callsites": {
+    "c_8f3a1": {
+      "key": "dashboard.welcome",
+      "file": "src/pages/Dashboard.tsx",
+      "line": 42,
+      "col": 6
+    },
+    "c_5d2e9": { "key": "dashboard.welcome", "file": "src/pages/Order.tsx", "line": 88, "col": 10 }
+  }
+}
+```
+
+> **为何用 id + 清单而非直接注入 `file:line:col`**：① 不把源码路径暴露在对外 HTML；② DOM 仅多几字节；③ 清单绑定 commit SHA，是提 MR 精准命中的前提。
+
+### 8.3 清单何时生成
+
+**构建期（build time）产出，与 JS bundle 同一次构建**，而非运行时、也非单独脚本。原因：清单必须与本次部署的代码同源，才能保证 `file:line:col + commit` 精确命中（解决行号漂移的前提）。
+
+| 环境              | 时机                                                         | 形态                           |
+| ----------------- | ------------------------------------------------------------ | ------------------------------ |
+| 开发（dev）       | dev server 启动后，模块被 `transform` 时**增量生成**，存内存 | 随 HMR 实时更新                |
+| 生产构建（build） | `vite build` 过程中收集，结束钩子一次性 emit 文件            | `i18n-callsites.json` 静态产物 |
+| 部署              | 构建产物上传时，清单随之发到 CDN / 多语言平台 / 内部服务     | 按需被 inspector 拉取          |
+
+### 8.4 清单如何生成
+
+核心是一个 **babel/vite 插件**，编译每个文件时遍历 AST，做三件事：
+
+1. **识别调用点**：匹配 `t('...')` 调用与 `<T k="..." />` 元素，此时 AST 节点天然带有 `node.loc`（行列）与文件路径。
+2. **分配 id 并注入属性**：为每个调用点生成稳定短 id（建议基于 `file:line:col` 做 hash，保证多次构建 id 不变），改写源码注入 `data-i18n-cs`，同时收集进内部 Map。
+3. **构建结束输出清单 + 注入 commit**：在 `buildEnd` / `closeBundle` 钩子写出 JSON。
+
+```js
+// vite 插件骨架
+export default function i18nCallsitePlugin() {
+  const callsites = {}
+  return {
+    name: 'i18n-callsite',
+    transform(code, id) {
+      if (!/\.[jt]sx?$/.test(id)) return
+      // @babel/parser 解析 → traverse 找 t()/<T> → 分配 id → 收集 callsites + 改写 code
+      // return 改写后的 code
+    },
+    buildEnd() {
+      const commit =
+        process.env.CI_COMMIT_SHA ||
+        require('child_process').execSync('git rev-parse HEAD').toString().trim()
+      this.emitFile({
+        type: 'asset',
+        fileName: 'i18n-callsites.json',
+        source: JSON.stringify({ commit, repo: '...', callsites }),
+      })
+    },
+  }
+}
+```
+
+> 项目已装的 `code-inspector-plugin` 即同一套机制（构建期注入 `file:line:col`）。本插件相当于其「专用精简版」——只针对 `t()`/`<T>`，并额外产出清单文件。
+
+**commit SHA 来源（按优先级兜底）**：① CI 环境变量（`CI_COMMIT_SHA` / `GITHUB_SHA`）；② 本地 `git rev-parse HEAD`；③ 兜底 `unknown`（仅 dev）。
+
+**清单存放与读取**：不进 JS bundle，作为独立静态资源发到 CDN 或推送到平台/内部服务；inspector/扩展在用户点「拆 key」时按需拉取，用 `data-i18n-cs` 查 `file:line:col + commit`，再交给 Git API。
+
+> Demo 现状：用 `src/i18n/openApi.js` 的 `CALLSITES` 常量手写 mock 了该清单；真实项目由上述构建插件自动产出。
+
+---
+
+## 九、需要修改 / 新增的代码
+
+> 标注说明：【一期】= 浏览器插件改译文必需；【二期】= 拆 key 提 MR 才需要。
+
+### 9.1 运行时 `src/i18n/index.js`【一期】
+
+- **删除** `encodeKey` / `decodeKey`。
+- `t()` 改回纯净字符串：
+
+```js
+export function t(key, vars) {
+  const entry = store.data[key]
+  const raw = entry ? (entry[store.locale] ?? entry.zh ?? key) : key
+  return interpolate(raw, vars) // 不再追加任何字符
+}
+```
+
+### 9.2 标记组件 `src/i18n/T.jsx`【一期：data-i18n-key；二期：cs】
+
+- `<T>` 始终输出带属性的 span；新增 `tAttr` 供属性场景：
+
+```jsx
+import { t } from './index'
+
+export default function T({ k, vars, cs }) {
+  return (
+    <span data-i18n-key={k} data-i18n-cs={cs}>
+      {t(k, vars)}
+    </span>
+  )
+}
+
+// 字符串属性场景：<Input placeholder={t('x')} {...tAttr('x', cs)} />
+export function tAttr(k, cs) {
+  return { 'data-i18n-key': k, 'data-i18n-cs': cs }
+}
+```
+
+> `cs`（callsite id）后续由 babel 插件自动注入；手写阶段可省略。
+
+### 9.3 Inspector `src/i18n/I18nInspector.jsx`【一期：解析 + 改译文；二期：拆 key 入口 + 新建面板】
+
+- `resolveKeyFromElement` 删除零宽兜底，只向上找属性，并同时取 callsite：
+
+```js
+function resolveFromElement(el) {
+  let node = el
+  while (node && node !== document.body) {
+    if (node.dataset?.i18nKey) {
+      return { key: node.dataset.i18nKey, cs: node.dataset.i18nCs || null }
+    }
+    node = node.parentElement
+  }
+  return null
+}
+```
+
+- 弹窗新增动作区：`[改译文]` 常驻；`[仅改本处]` 按 `__I18N_ENV__` 分流（dev→打开源码；prod→新建面板）。
+- 新增「新建面板」：新 key 输入框 + 新译文输入框 + 人员选择器 + 提交按钮 + MR 链接回显。
+
+### 9.4 演示页 `src/pages/I18nDemo/I18nDemo.jsx`【一期：data-i18n-key；二期：cs】
+
+- placeholder 处补属性：
+
+```jsx
+<Input placeholder={t('dashboard.searchPlaceholder')} {...tAttr('dashboard.searchPlaceholder')} />
+```
+
+### 9.5 API 层 `src/i18n/openApi.js`
+
+```js
+// 【一期】
+fetchTranslation(key)                   // Open API：查询某 key 全语言译文
+updateTranslationApi(key, locale, val)  // Open API：修改译文
+
+// 【二期】
+createKey(newKey, locale, value)        // Open API：新建 key + 译文
+searchUsers(keyword)                    // 人员接口：搜索用户
+createMR({ callsite, oldKey, newKey })  // Git API：基于 commit 改行、建 MR，返回 mrUrl
+notifyFeishu({ userId, mrUrl, ... })    // 飞书机器人：创建成功通知
+```
+
+### 9.6 新增构建插件（demo 简化版）【二期】
+
+- `plugins/vite-i18n-callsite.js`：注入 callsite id + 产出 `i18n-callsites.json`，在 `vite.config.js` 注册。
+
+---
+
+## 十、SSR / CSR 兼容
+
+| 维度             | CSR        | SSR                                                                     |
+| ---------------- | ---------- | ----------------------------------------------------------------------- |
+| `t()` 纯净字符串 | 正常       | HTML 干净，SEO/meta 无污染                                              |
+| DOM 属性标记     | 正常       | 确定值，水合不 mismatch                                                 |
+| Inspector 组件   | 正常       | 依赖 `window`/`localStorage`，需延迟到 `useEffect` 后渲染，避免水合警告 |
+| callsite 清单    | 客户端拉取 | 构建产物，服务端/客户端一致                                             |
+
+> 纯 DOM 方案天然解决了零宽字符在 SSR 下污染对外 HTML 的问题。
+
+---
+
+## 十一、接口依赖清单
+
+| 能力      | 接口                      | 关键返回                                  |
+| --------- | ------------------------- | ----------------------------------------- |
+| 查/改译文 | Open API                  | 译文、写库结果                            |
+| 新建 key  | Open API                  | newKey 创建结果                           |
+| 选人      | 人员接口                  | 用户列表 → 选定一个用户（含飞书 user_id） |
+| 提 MR     | Git API（GitLab/GitHub）  | MR 链接                                   |
+| 通知      | 飞书机器人                | 发送结果（仅创建成功时通知）              |
+| 源码定位  | callsite 清单（构建产物） | file:line:col + commit                    |
+
+---
+
+## 十二、风险与边界
+
+| 风险                                                        | 对策                                                       |
+| ----------------------------------------------------------- | ---------------------------------------------------------- |
+| 动态 key `t(`a.${x}`)`                                      | 构建期静态分析失败 → 标记为不可拆分，弹窗降级提示          |
+| 同行多个 `t()`                                              | callsite 用 col + AST 精确定位，不改整行                   |
+| 行号漂移                                                    | 清单绑定 commit SHA，基于 SHA 拉文件                       |
+| span 破坏 `>` 直接子选择器 / 要求 children 为 string 的组件 | 已确认接受；极端组件可个别豁免                             |
+| 线上误开放编辑                                              | inspector 仅对登录译者/开发开放，Open API/Git API 校验权限 |
+
+---
+
+## 十三、落地步骤
+
+1. 运行时去零宽、`t()` 纯净化；`<T>` + `tAttr` 统一 DOM 标记。
+2. Inspector 解析改属性版 + 弹窗双动作 + 环境分流。
+3. babel/vite 插件：注入 callsite id + 产出清单 + 注入环境标识。
+4. 接入 Open API / 人员接口 / Git API / 飞书（先 mock，再替换真实）。
+5. 浏览器扩展版（线上任意页面）复用同一套解析 + 新建流程。

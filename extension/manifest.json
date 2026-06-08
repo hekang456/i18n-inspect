@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "i18n Inspector",
+  "version": "1.0.0",
+  "description": "Hover 任意页面上由 t() 渲染的文案，查看 i18n key 并直接修改翻译。支持开发与线上环境。",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "i18n Inspector"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

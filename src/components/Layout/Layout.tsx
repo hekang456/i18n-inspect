@@ -12,6 +12,7 @@ import {
   MenuUnfoldOutlined,
   BellOutlined,
   MailOutlined,
+  GlobalOutlined,
   UserOutlined as UserIcon,
 } from '@ant-design/icons'
 import { menuItems } from '../../data/mockData'
@@ -26,6 +27,7 @@ const iconMap: Record<string, React.ReactNode> = {
   BarChartOutlined: <BarChartOutlined />,
   SettingOutlined: <SettingOutlined />,
   MailOutlined: <MailOutlined />,
+  GlobalOutlined: <GlobalOutlined />,
 }
 
 function AntLayout() {

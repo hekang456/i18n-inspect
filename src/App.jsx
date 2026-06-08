@@ -7,6 +7,8 @@ import OrderManagement from './pages/OrderManagement/OrderManagement'
 import Analytics from './pages/Analytics/Analytics'
 import Settings from './pages/Settings/Settings'
 import PersonalConfig from './pages/PersonalConfig/PersonalConfig'
+import I18nDemo from './pages/I18nDemo/I18nDemo'
+import I18nInspector from './i18n/I18nInspector'
 import { menuItems } from './data/mockData'
 import './App.css'
 
@@ -23,9 +25,11 @@ function App() {
           <Route path="analytics" element={<Analytics />} />
           <Route path="settings" element={<Settings />} />
           <Route path="personal-config" element={<PersonalConfig />} />
+          <Route path="i18n-demo" element={<I18nDemo />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>
       </Routes>
+      <I18nInspector />
     </BrowserRouter>
   )
 }
