@@ -55,13 +55,6 @@ export function setInspectEnabled(on) {
   emit()
 }
 
-// ---- 环境标识：决定「拆 key」走「打开源码」还是「新建流程」----
-// 真实项目由构建期注入（如 vite define），这里用 import.meta.env 兜底。
-export function getEnv() {
-  if (typeof window !== 'undefined' && window.__I18N_ENV__) return window.__I18N_ENV__
-  return import.meta.env?.DEV ? 'dev' : 'prod'
-}
-
 // 简单插值: t('hello', { name: 'X' }) 模板 "你好 {name}"
 function interpolate(tpl, vars) {
   if (!vars) return tpl
@@ -69,7 +62,8 @@ function interpolate(tpl, vars) {
 }
 
 // ---- 核心 t 函数 ----
-// 返回纯净字符串，不附加任何隐藏字符；key 一律通过 DOM 属性承载。
+// 返回纯净字符串，不附加任何隐藏字符；key 一律通过 DOM 属性承载
+// （由 babel-plugin-i18n-mark 在编译期为 JSX 自动注入 data-i18n-key）。
 export function t(key, vars) {
   const entry = store.data[key]
   const raw = entry ? (entry[store.locale] ?? entry.zh ?? key) : key

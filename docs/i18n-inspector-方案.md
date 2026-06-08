@@ -25,7 +25,7 @@
 
 ---
 
-## 一·五、分期规划
+## 分期规划
 
 整体方案拆为两期独立交付，第一期可单独上线产生价值，第二期在其基础上叠加。
 
@@ -33,14 +33,15 @@
 
 > 目标：解决最高频痛点——hover 看 key + 就地改译文。**不涉及任何代码改动 / 提 MR**。
 
-| 范围       | 内容                                                              |
-| ---------- | ----------------------------------------------------------------- |
-| 覆盖目标   | G1、G2、G6                                                        |
-| 核心能力   | hover 显示 key → 编辑当前译文 → 调 Open API 落库 → 页面热更新     |
-| 依赖标记   | 仅需 `data-i18n-key`（运行时事实，承载实际渲染的 key）            |
-| 依赖接口   | 多语言平台 Open API（查询 / 修改译文）、登录态鉴权                |
-| 形态       | 浏览器扩展（MV3）+ 运行时打 `data-i18n-key` 标记                  |
-| **不包含** | callsite id、callsite 清单、构建插件、Git API、人员接口、飞书通知 |
+| 范围       | 内容                                                                   |
+| ---------- | ---------------------------------------------------------------------- |
+| 覆盖目标   | G1、G2、G6                                                             |
+| 核心能力   | hover 显示 key → 编辑当前译文 → 调 Open API 落库 → 页面热更新          |
+| 依赖标记   | 仅需 `data-i18n-key`（运行时事实，承载实际渲染的 key）                 |
+| 标记方式   | **babel 插件 `babel-plugin-i18n-mark`** 编译期自动注入，业务代码零改动 |
+| 依赖接口   | 多语言平台 Open API（查询 / 修改译文）、登录态鉴权                     |
+| 形态       | 浏览器扩展（MV3）+ 构建期 babel 插件                                   |
+| **不包含** | callsite id、callsite 清单、Git API、人员接口、飞书通知                |
 
 第一期落地后，译者/产品装上扩展即可在任意环境改译文，无需触碰代码与发布流程。
 
@@ -86,13 +87,11 @@
 ```
 ┌──────────────────────── 业务页面 (dev / 线上) ────────────────────────┐
 │  i18n 运行时                                                           │
-│    t(key)            → 纯净字符串（无任何隐藏字符）                      │
-│    <T k=.. />        → <span data-i18n-key=.. data-i18n-cs=..>文案</span> │
-│    tAttr(key)        → 属性场景：宿主元素挂 data-i18n-key / data-i18n-cs  │
+│    t(key, vars)      → 纯净字符串，业务代码原样使用                      │
 │                                                                        │
-│  构建期 babel/vite 插件                                                 │
-│    ① 给 t()/<T> 注入 callsite id   ② 产出 i18n-callsites.json           │
-│    ③ 注入环境标识 __I18N_ENV__                                          │
+│  构建期 babel 插件 babel-plugin-i18n-mark                                │
+│    一期：识别 t('字面量', …) 调用，给 JSX 自动注入 data-i18n-key         │
+│    二期：再注入 data-i18n-cs，并产出 i18n-callsites.json + commit SHA    │
 └───────────────────────────────┬────────────────────────────────────────┘
                                  │ hover 解析 data-i18n-key / data-i18n-cs
                                  ▼
@@ -114,14 +113,14 @@
 
 ## 四、难点分析
 
-| 难点                                 | 说明                               | 解法                                                       |
-| ------------------------------------ | ---------------------------------- | ---------------------------------------------------------- |
-| **D1 渲染后丢 key**                  | `t('x')` 渲染后 DOM 只剩文本       | 构建期/组件给 DOM 注入 `data-i18n-key`                     |
-| **D2 字符串场景无文本节点**          | placeholder/title 无可包裹的子节点 | key 挂到**宿主元素**属性上（`tAttr`）                      |
-| **D3 一个 key 多处引用，定位"本处"** | key→位置一对多                     | 引入 **callsite id**，构建期为每次调用注入唯一 id          |
-| **D4 线上无源码，如何提 MR**         | 静态部署拿不到 file:line           | **callsite 清单 + 部署 commit SHA**，Git API 基于 SHA 改行 |
-| **D5 行号漂移**                      | 部署后源码可能已变                 | 清单绑定 commit SHA，提 MR 一律基于该 SHA 拉文件           |
-| **D6 SSR/SEO 污染**                  | 隐藏字符进对外 HTML                | **纯 DOM 属性方案，`t()` 返回纯净字符串**                  |
+| 难点                                 | 说明                               | 解法                                                               |
+| ------------------------------------ | ---------------------------------- | ------------------------------------------------------------------ |
+| **D1 渲染后丢 key**                  | `t('x')` 渲染后 DOM 只剩文本       | babel 插件编译期给 JSX 子节点包 `<span data-i18n-key>`             |
+| **D2 字符串场景无文本节点**          | placeholder/title 无可包裹的子节点 | babel 插件直接把 `data-i18n-key` 加到宿主元素属性上                |
+| **D3 一个 key 多处引用，定位"本处"** | key→位置一对多                     | 引入 **callsite id**，构建期为每次调用注入唯一 id（二期）          |
+| **D4 线上无源码，如何提 MR**         | 静态部署拿不到 file:line           | **callsite 清单 + 部署 commit SHA**，Git API 基于 SHA 改行（二期） |
+| **D5 行号漂移**                      | 部署后源码可能已变                 | 清单绑定 commit SHA，提 MR 一律基于该 SHA 拉文件（二期）           |
+| **D6 SSR/SEO 不被污染**              | 早期方案曾考虑零宽字符编码         | 已弃用；`t()` 返回纯净字符串，标记仅落在 DOM 属性上                |
 
 ---
 
@@ -129,13 +128,15 @@
 
 ### 5.1 「渲染文本 → key」映射方式
 
-| 方案         | 原理                         | 取舍                                    | 结论             |
-| ------------ | ---------------------------- | --------------------------------------- | ---------------- |
-| 零宽字符编码 | key 编码成不可见字符塞进文本 | 污染 `t()` 结果、SSR/SEO、复制          | 已弃用           |
-| **DOM 属性** | key 写入 `data-i18n-key`     | 文本场景多一层 span；属性场景挂宿主元素 | **采用（统一）** |
-| 反向查表     | 文本反查 key                 | 重复值/插值失准                         | 否               |
+| 接入方式                        | 业务改动       | 准确性                                                 | 运行时开销 | 结论          |
+| ------------------------------- | -------------- | ------------------------------------------------------ | ---------- | ------------- |
+| 零宽字符编码                    | 表面零         | 污染 `t()` 结果、SSR/SEO、复制行为                     | 无         | ❌ 弃用       |
+| 反向查表（运行时文本反查 key）  | 零             | 同文案多 key、插值场景全部失准                         | 持续扫描   | ❌ 不可靠     |
+| 直接修改 `t` 让其返回 `<span>`  | 表面零，实则大 | 仅 JSX 子节点可用，其他场景全炸（属性/拼接/比较/日志） | 无         | ❌ 不可行     |
+| 全量替换为 `<T>` / 包装 `tAttr` | 全量改调用点   | 准确                                                   | 无         | ⛔ 改造成本高 |
+| **babel 插件编译期改写**        | **零改动**     | **完全准确**                                           | **零**     | ✅ **采用**   |
 
-> **决策**：统一 DOM 属性。文本场景包 `<span>`（已确认可接受），属性场景挂宿主元素，二者都以 `data-i18n-key` 承载。
+> **决策**：保留 `t()` 纯字符串语义，由 babel 插件 `babel-plugin-i18n-mark` 在编译期识别 `t('字面量', …)` 调用：JSX 子节点场景包一层 `<span data-i18n-key="x">`，JSX 字符串属性场景给宿主元素加 `data-i18n-key="x"`。两种场景统一以 `data-i18n-key` 承载。
 
 ### 5.2 源码定位方式
 
@@ -195,6 +196,8 @@ hover → 弹窗 → [仅改本处 → 新建]
 
 ## 七、DOM 标记规范
 
+> 一期所有标记由 `babel-plugin-i18n-mark` 在编译期自动产出，业务代码无需关心；下面是产出形态。
+
 ```html
 <!-- 文本场景 -->
 <span data-i18n-key="dashboard.welcome" data-i18n-cs="c_8f3a1">欢迎回来，Alice</span>
@@ -238,7 +241,7 @@ t(`menu.${id}`) // 运行时真实 key = "menu.5"
 
 ### 8.1 babel/vite 插件职责
 
-1. 改写每个 `t()` / `<T>` 调用，分配唯一 `callsite id`，注入到 DOM 属性。
+1. 改写每个 `t('字面量', …)` 调用，分配唯一 `callsite id`，注入到 DOM 属性。
 2. 收集所有调用点，产出 `i18n-callsites.json`（**不进 JS bundle**，按需拉取）。
 3. 注入 `__I18N_ENV__`、`__I18N_COMMIT__`。
 
@@ -276,19 +279,19 @@ t(`menu.${id}`) // 运行时真实 key = "menu.5"
 
 核心是一个 **babel/vite 插件**，编译每个文件时遍历 AST，做三件事：
 
-1. **识别调用点**：匹配 `t('...')` 调用与 `<T k="..." />` 元素，此时 AST 节点天然带有 `node.loc`（行列）与文件路径。
+1. **识别调用点**：匹配 `t('字面量', …)` 调用，AST 节点天然带有 `node.loc`（行列）与文件路径。
 2. **分配 id 并注入属性**：为每个调用点生成稳定短 id（建议基于 `file:line:col` 做 hash，保证多次构建 id 不变），改写源码注入 `data-i18n-cs`，同时收集进内部 Map。
 3. **构建结束输出清单 + 注入 commit**：在 `buildEnd` / `closeBundle` 钩子写出 JSON。
 
 ```js
-// vite 插件骨架
+// vite 插件骨架（二期）
 export default function i18nCallsitePlugin() {
   const callsites = {}
   return {
     name: 'i18n-callsite',
     transform(code, id) {
       if (!/\.[jt]sx?$/.test(id)) return
-      // @babel/parser 解析 → traverse 找 t()/<T> → 分配 id → 收集 callsites + 改写 code
+      // @babel/parser 解析 → traverse 找 t() → 分配 id → 收集 callsites + 改写 code
       // return 改写后的 code
     },
     buildEnd() {
@@ -305,7 +308,7 @@ export default function i18nCallsitePlugin() {
 }
 ```
 
-> 项目已装的 `code-inspector-plugin` 即同一套机制（构建期注入 `file:line:col`）。本插件相当于其「专用精简版」——只针对 `t()`/`<T>`，并额外产出清单文件。
+> 项目已装的 `code-inspector-plugin` 即同一套机制（构建期注入 `file:line:col`）。本插件相当于其「专用精简版」——只针对 `t()`，并额外产出清单文件。
 
 **commit SHA 来源（按优先级兜底）**：① CI 环境变量（`CI_COMMIT_SHA` / `GITHUB_SHA`）；② 本地 `git rev-parse HEAD`；③ 兜底 `unknown`（仅 dev）。
 
@@ -321,39 +324,70 @@ export default function i18nCallsitePlugin() {
 
 ### 9.1 运行时 `src/i18n/index.js`【一期】
 
-- **删除** `encodeKey` / `decodeKey`。
-- `t()` 改回纯净字符串：
+`t()` 返回纯净字符串，不附加任何编码或隐藏字符：
 
 ```js
 export function t(key, vars) {
   const entry = store.data[key]
   const raw = entry ? (entry[store.locale] ?? entry.zh ?? key) : key
-  return interpolate(raw, vars) // 不再追加任何字符
+  return interpolate(raw, vars)
 }
 ```
 
-### 9.2 标记组件 `src/i18n/T.jsx`【一期：data-i18n-key；二期：cs】
+### 9.2 babel 插件 `plugins/babel-plugin-i18n-mark.js`【一期主推】
 
-- `<T>` 始终输出带属性的 span；新增 `tAttr` 供属性场景：
+> **业务代码零改动的核心**。一期只接入这一个插件，业务里所有 `t('字面量', …)` 调用（JSX 子节点 / JSX 字符串属性）会被自动改写出 `data-i18n-key` 属性。
 
-```jsx
-import { t } from './index'
+```js
+// plugins/babel-plugin-i18n-mark.js（最小版思路示意）
+export default function ({ types: t }) {
+  const isTCall = node =>
+    node?.type === 'CallExpression' &&
+    node.callee?.name === 't' &&
+    node.arguments[0]?.type === 'StringLiteral'
 
-export default function T({ k, vars, cs }) {
-  return (
-    <span data-i18n-key={k} data-i18n-cs={cs}>
-      {t(k, vars)}
-    </span>
-  )
-}
-
-// 字符串属性场景：<Input placeholder={t('x')} {...tAttr('x', cs)} />
-export function tAttr(k, cs) {
-  return { 'data-i18n-key': k, 'data-i18n-cs': cs }
+  return {
+    name: 'i18n-mark',
+    visitor: {
+      // {t('x')} → <span data-i18n-key="x">{t('x')}</span>
+      JSXExpressionContainer(path) {
+        if (path.parentPath.isJSXAttribute()) return
+        if (!isTCall(path.node.expression)) return
+        const key = path.node.expression.arguments[0].value
+        path.replaceWith(
+          t.jsxElement(
+            t.jsxOpeningElement(t.jsxIdentifier('span'), [
+              t.jsxAttribute(t.jsxIdentifier('data-i18n-key'), t.stringLiteral(key)),
+            ]),
+            t.jsxClosingElement(t.jsxIdentifier('span')),
+            [path.node]
+          )
+        )
+      },
+      // attr={t('x')} → 宿主元素新增 data-i18n-key="x"
+      JSXAttribute(path) {
+        const expr = path.node.value?.expression
+        if (!isTCall(expr)) return
+        const key = expr.arguments[0].value
+        const opening = path.parentPath
+        opening.node.attributes.push(
+          t.jsxAttribute(t.jsxIdentifier('data-i18n-key'), t.stringLiteral(key))
+        )
+      },
+    },
+  }
 }
 ```
 
-> `cs`（callsite id）后续由 babel 插件自动注入；手写阶段可省略。
+接入方式（vite + `@vitejs/plugin-react`）：
+
+```js
+// vite.config.js
+import i18nMark from './plugins/babel-plugin-i18n-mark.js'
+react({ babel: { plugins: [i18nMark] } })
+```
+
+> 二期会继续扩展该插件：再注入 `data-i18n-cs` 并在 `buildEnd` 钩子里产出 callsite 清单（详见 9.6）。
 
 ### 9.3 Inspector `src/i18n/I18nInspector.jsx`【一期：解析 + 改译文；二期：拆 key 入口 + 新建面板】
 
@@ -375,12 +409,13 @@ function resolveFromElement(el) {
 - 弹窗新增动作区：`[改译文]` 常驻；`[仅改本处]` 按 `__I18N_ENV__` 分流（dev→打开源码；prod→新建面板）。
 - 新增「新建面板」：新 key 输入框 + 新译文输入框 + 人员选择器 + 提交按钮 + MR 链接回显。
 
-### 9.4 演示页 `src/pages/I18nDemo/I18nDemo.jsx`【一期：data-i18n-key；二期：cs】
+### 9.4 演示页 `src/pages/I18nDemo/I18nDemo.jsx`【一期：业务代码零改动】
 
-- placeholder 处补属性：
+- 业务侧仍按最自然的 React 写法即可，babel 插件会自动注入 `data-i18n-key`：
 
 ```jsx
-<Input placeholder={t('dashboard.searchPlaceholder')} {...tAttr('dashboard.searchPlaceholder')} />
+<h1>{t('dashboard.welcome', { name })}</h1>
+<input placeholder={t('dashboard.searchPlaceholder')} />
 ```
 
 ### 9.5 API 层 `src/i18n/openApi.js`
@@ -397,9 +432,12 @@ createMR({ callsite, oldKey, newKey })  // Git API：基于 commit 改行、建 
 notifyFeishu({ userId, mrUrl, ... })    // 飞书机器人：创建成功通知
 ```
 
-### 9.6 新增构建插件（demo 简化版）【二期】
+### 9.6 构建插件演进路线
 
-- `plugins/vite-i18n-callsite.js`：注入 callsite id + 产出 `i18n-callsites.json`，在 `vite.config.js` 注册。
+| 阶段     | 插件文件                            | 职责                                                                  |
+| -------- | ----------------------------------- | --------------------------------------------------------------------- |
+| **一期** | `plugins/babel-plugin-i18n-mark.js` | 自动注入 `data-i18n-key`（JSX 子节点 + 字符串属性两种场景）           |
+| **二期** | 同一插件扩展                        | 在 9.2 基础上叠加：注入 `data-i18n-cs`、`buildEnd` 输出 callsite 清单 |
 
 ---
 
@@ -443,8 +481,14 @@ notifyFeishu({ userId, mrUrl, ... })    // 飞书机器人：创建成功通知
 
 ## 十三、落地步骤
 
-1. 运行时去零宽、`t()` 纯净化；`<T>` + `tAttr` 统一 DOM 标记。
-2. Inspector 解析改属性版 + 弹窗双动作 + 环境分流。
-3. babel/vite 插件：注入 callsite id + 产出清单 + 注入环境标识。
-4. 接入 Open API / 人员接口 / Git API / 飞书（先 mock，再替换真实）。
-5. 浏览器扩展版（线上任意页面）复用同一套解析 + 新建流程。
+### 第一期（已交付）
+
+1. 接入 `babel-plugin-i18n-mark`：在 `vite.config.js` 的 `react({ babel: { plugins: [...] } })` 注册，业务代码零改动即获 `data-i18n-key`。
+2. `t()` 保持纯净字符串，不做任何编码。
+3. Inspector / 浏览器扩展从 `data-i18n-key` 反查 key，弹窗调 Open API 改译文。
+
+### 第二期
+
+4. 扩展同一个 babel 插件：再注入 `data-i18n-cs`，并在 `buildEnd` 钩子产出 `i18n-callsites.json`（带 commit SHA）。
+5. Inspector 弹窗加「仅改本处」入口与新建面板，按 `__I18N_ENV__` 分流（dev 打开源码 / prod 走新建 + 提 MR）。
+6. 接入人员接口 / Git API / 飞书机器人（先 mock，再替换真实）。

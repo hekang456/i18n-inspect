@@ -7,95 +7,132 @@
 
 ## 一、整体由两部分组成
 
-| 部分 | 作用 | 谁来接入 |
-|---|---|---|
-| **页面侧标记** | i18n 运行时在渲染时给 DOM 打上 `data-i18n-key`，让浏览器能从文案反查 key | 业务前端（一次性改造） |
-| **浏览器扩展** | 读取 `data-i18n-key`，hover 弹窗、编辑、调 Open API 保存 | 使用者（译者/产品/开发）安装 |
+| 部分           | 作用                                                                     | 谁来接入                     |
+| -------------- | ------------------------------------------------------------------------ | ---------------------------- |
+| **页面侧标记** | i18n 运行时在渲染时给 DOM 打上 `data-i18n-key`，让浏览器能从文案反查 key | 业务前端（一次性改造）       |
+| **浏览器扩展** | 读取 `data-i18n-key`，hover 弹窗、编辑、调 Open API 保存                 | 使用者（译者/产品/开发）安装 |
 
 > 关键前提：**页面必须先输出 `data-i18n-key` 标记**，扩展才能工作。开发环境和线上环境只要用了带标记的运行时即可，扩展本身对环境无要求。
 
 ---
 
-## 二、给前端：让页面输出标记（接入一次）
+## 二、给前端：让页面输出标记（接入一次，业务代码零改动）
 
-### 2.0 先理解：为什么不能直接「改 `t` 函数」
+### 2.0 方案概述
 
-你们现在的写法大概是这样，`t()` 返回一个**字符串**：
+**业务代码完全不动**，只在构建链路接入一个 babel 插件 `babel-plugin-i18n-mark`。它在编译 JSX 时识别 `t('x')` 的两种用法，自动产出带 `data-i18n-key` 的 DOM。
 
-```jsx
-<h1>{t('dashboard.welcome')}</h1>     // t() 返回 "欢迎回来"
-<input placeholder={t('search.ph')} /> // t() 返回 "搜索…"
-```
+为什么不直接改 `t` 函数？因为 `t` 在调用瞬间不知道自己将被用于何处——可能是 JSX 文本，也可能是 `placeholder`/`title` 这种字符串属性、拼 URL、写日志、做相等比较。如果改成返回 `<span>`，所有非 JSX 子节点的用法都会失败。所以只能在「调用现场」分场景处理，而**babel 插件正是按场景分别改写的最佳位置**。
 
-我们的目标是让页面 DOM 上带一个 `data-i18n-key` 属性，扩展才能 hover 反查 key。但**属性只能挂在 DOM 元素（标签）上，字符串本身挂不住属性**。
-
-那能不能把 `t` 改成「返回一个带属性的 `<span>`」？不行，因为同一个 `t` 有两种用法，二者要求冲突：
-
-| 用法 | 需要 `t` 返回什么 | 若 `t` 返回 `<span>` 会怎样 |
-|---|---|---|
-| `<h1>{t('x')}</h1>` | 可以是字符串，也可以是 `<span>` | ✅ 正常 |
-| `placeholder={t('x')}` | **必须是字符串** | ❌ 报错，placeholder 不接受 React 元素 |
-
-> 结论：**`t` 函数保持不变（继续返回纯字符串）**，我们在它**外面**补两个很薄的辅助工具来承载属性 —— 文本场景用 `<T>`，属性场景用 `tAttr`。下面分别说。
-
-### 2.1 文本场景：把 `{t('x')}` 换成 `<T k="x" />`
-
-这是最常见的场景（标题、按钮、正文）。`<T>` 内部仍然调用你们的 `t`，只是多包了一层带属性的 `<span>`：
+### 2.1 编译期改写效果
 
 ```jsx
-import T from '@/i18n/T'
-
-// 改之前：
+// 业务代码（不改）
 <h1>{t('dashboard.welcome', { name })}</h1>
-
-// 改之后：
-<h1><T k="dashboard.welcome" vars={{ name }} /></h1>
-
-// 页面最终渲染：
-// <h1><span data-i18n-key="dashboard.welcome">欢迎回来，Alice</span></h1>
-```
-
-`<T>` 组件本身只有几行（本仓库 `src/i18n/T.jsx` 已实现，可直接抄）：
-
-```jsx
-import { t } from '@/i18n'  // 复用你们原来的 t，不改它
-export default function T({ k, vars }) {
-  return <span data-i18n-key={k}>{t(k, vars)}</span>
-}
-```
-
-### 2.2 字符串属性场景：保留 `t()`，额外加 `{...tAttr('x')}`
-
-placeholder / title / aria-label 这些是**字符串属性**，没法在里面塞 `<span>`。做法是：`t()` 照常返回文案，再用 `tAttr` 把属性挂到这个输入框元素自己身上：
-
-```jsx
-import { tAttr } from '@/i18n/T'
-
-// 改之前：
 <input placeholder={t('search.ph')} />
 
-// 改之后（t 不动，多展开一个 tAttr）：
-<input placeholder={t('search.ph')} {...tAttr('search.ph')} />
-
-// 页面最终渲染：
-// <input data-i18n-key="search.ph" placeholder="搜索…" />
+// 编译后（babel 插件自动产出，开发者不用关心）
+<h1><span data-i18n-key="dashboard.welcome">{t('dashboard.welcome', { name })}</span></h1>
+<input placeholder={t('search.ph')} data-i18n-key="search.ph" />
 ```
 
-`tAttr` 也只有一行：
+两种场景插件分别处理：
 
-```jsx
-export function tAttr(k) {
-  return { 'data-i18n-key': k }
+| 场景                               | 识别模式                                           | 自动改写为                                       |
+| ---------------------------------- | -------------------------------------------------- | ------------------------------------------------ |
+| **JSX 子节点** `{t('x')}`          | `JSXExpressionContainer` 内是 `t(literal, …)` 调用 | 包一层 `<span data-i18n-key="x">{t('x')}</span>` |
+| **JSX 字符串属性** `attr={t('x')}` | `JSXAttribute` 的值是 `t(literal, …)` 调用         | 给宿主元素新增同名属性 `data-i18n-key="x"`       |
+
+`t` 函数本身**保持原样**，仍然返回纯字符串。所有 `t()` 当字符串使用的地方（拼接、相等比较、日志、className、URL）一切如旧。
+
+### 2.2 接入方式（Vite + React 项目）
+
+`@vitejs/plugin-react` 内部跑的就是 babel，所以直接通过它的 `babel.plugins` 选项注入即可，不引入额外编译开销：
+
+```js
+// vite.config.js
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import i18nMark from './plugins/babel-plugin-i18n-mark.js'
+
+export default defineConfig({
+  plugins: [
+    react({
+      babel: {
+        plugins: [i18nMark], // 仅此一行
+      },
+    }),
+  ],
+})
+```
+
+> 若项目用的是 `@vitejs/plugin-react-swc`（SWC 而非 babel），切回 `@vitejs/plugin-react` 即可，对开发体验影响很小。
+
+### 2.3 babel 插件做了什么（最小版示意）
+
+```js
+// plugins/babel-plugin-i18n-mark.js（思路示意，完整版见仓库）
+export default function ({ types: t }) {
+  // 判断 node 是不是  t('字面量', ...)
+  const isTCall = node =>
+    node?.type === 'CallExpression' &&
+    node.callee.name === 't' &&
+    node.arguments[0]?.type === 'StringLiteral'
+
+  return {
+    visitor: {
+      // 1) 处理 JSX 子节点 {t('x')} → 包一层带属性的 span
+      JSXExpressionContainer(path) {
+        if (!isTCall(path.node.expression)) return
+        if (path.parentPath.isJSXAttribute()) return // 属性场景在下面处理
+        const key = path.node.expression.arguments[0].value
+        path.replaceWith(
+          t.jsxElement(
+            t.jsxOpeningElement(t.jsxIdentifier('span'), [
+              t.jsxAttribute(t.jsxIdentifier('data-i18n-key'), t.stringLiteral(key)),
+            ]),
+            t.jsxClosingElement(t.jsxIdentifier('span')),
+            [path.node]
+          )
+        )
+      },
+      // 2) 处理 JSX 属性 placeholder={t('x')} → 在宿主元素加 data-i18n-key
+      JSXAttribute(path) {
+        const expr = path.node.value?.expression
+        if (!isTCall(expr)) return
+        const key = expr.arguments[0].value
+        const opening = path.parentPath // JSXOpeningElement
+        opening.node.attributes.push(
+          t.jsxAttribute(t.jsxIdentifier('data-i18n-key'), t.stringLiteral(key))
+        )
+      },
+    },
+  }
 }
 ```
 
-### 2.3 改造量与注意事项
+### 2.4 改造量与注意事项
 
-- **不需要改 `t` 函数本身**，只是改「调用 `t` 的地方」：JSX 文本换成 `<T>`，字符串属性补 `tAttr`。
-- 可以**渐进式**改：先改几个高频页面试用，不必一次性全量替换。没改到的地方只是 hover 不出弹窗，不会报错。
-- 标记**常驻**、对普通用户无影响：`data-i18n-key` 只是个不可见属性，不占布局、不污染文本、不影响 SEO；是否弹窗由扩展开关控制。
-- 嫌手动替换麻烦？可在二期用 **babel 插件自动把 `t('x')` 转成带标记的输出**，做到业务代码零改动（详见总体方案文档）。
-- 一期只需要 `data-i18n-key`；你在 demo 里看到的 `cs` 参数是二期（拆 key/提 MR）用的，一期可忽略。
+- **业务代码 100% 零改动**：只在 `vite.config.js` 加一行插件注册。
+- **`t` 函数不动**，仍返回纯字符串；所有 `t()` 当字符串用的场景不受影响。
+- **标记常驻**：`data-i18n-key` 是不可见属性，不占布局、不污染文本、不影响 SEO；是否弹窗由扩展开关控制。
+- **覆盖范围**：插件只处理 `t('字面量', …)` 这种**首参为字符串字面量**的形态，覆盖绝大多数场景。
+- **动态 key**：`t(\`menu.${id}\`)` 这种模板字符串可在插件内额外支持（把 `data-i18n-key={\`menu.${id}\`}` 作为表达式属性注入）。一期最小版可暂不处理，遗漏的少量场景仍可走附录的手动方案。
+- **二期复用**：二期注入 `data-i18n-cs` 与产出 callsite 清单也由这个插件扩展完成，不重复造轮。
+
+### 附录：手动标记（不想用插件 / 个别场景豁免时）
+
+极个别场景（例如 `t` 被重命名、或被高阶组件包裹无法静态识别）可手动写出 babel 插件原本要产出的形态：
+
+```jsx
+// 文本场景（手动）
+<h1><span data-i18n-key="dashboard.welcome">{t('dashboard.welcome')}</span></h1>
+
+// 属性场景（手动）
+<input placeholder={t('search.ph')} data-i18n-key="search.ph" />
+```
+
+**主推路径仍是 babel 插件全自动**，附录只用于极少数静态识别失败的特例。
 
 ---
 
@@ -112,12 +149,12 @@ export function tAttr(k) {
 
 点击扩展图标，在 popup 中填写：
 
-| 字段 | 说明 | 示例 |
-|---|---|---|
-| **Open API Base** | 多语言平台 Open API 根地址 | `https://i18n-platform.com/api` |
-| **Token** | 调用 Open API 的鉴权 token（Bearer） | `xxxxx` |
-| **当前语言 locale** | 要编辑的目标语言 | `zh` |
-| **启用 Inspect** | 勾选后才会响应 hover | ☑ |
+| 字段                | 说明                                 | 示例                            |
+| ------------------- | ------------------------------------ | ------------------------------- |
+| **Open API Base**   | 多语言平台 Open API 根地址           | `https://i18n-platform.com/api` |
+| **Token**           | 调用 Open API 的鉴权 token（Bearer） | `xxxxx`                         |
+| **当前语言 locale** | 要编辑的目标语言                     | `zh`                            |
+| **启用 Inspect**    | 勾选后才会响应 hover                 | ☑                               |
 
 点 **保存**。配置存在 `chrome.storage.sync`，content script 监听变更即时生效。
 
@@ -140,6 +177,7 @@ export function tAttr(k) {
 扩展按以下约定调用，请确保多语言平台 Open API 兼容（或加一层适配）：
 
 ### 查询译文
+
 ```
 GET {apiBase}/translations?key={key}
 Authorization: Bearer {token}
@@ -151,6 +189,7 @@ Authorization: Bearer {token}
 ```
 
 ### 保存译文
+
 ```
 POST {apiBase}/translations
 Authorization: Bearer {token}
@@ -180,25 +219,25 @@ Body： { "key": "dashboard.welcome", "locale": "zh", "value": "新译文" }
 
 ## 六、常见问题
 
-| 现象 | 原因 / 解决 |
-|---|---|
-| hover 没有弹窗 | ① 扩展未勾选「启用 Inspect」；② 该文案所在元素没有 `data-i18n-key`（页面侧未接入标记 / 该处是动态拼接文本） |
-| 弹窗显示「演示占位」 | 未配置 Open API Base，填上真实地址即可 |
-| 保存后页面没变 | 一期保存后需 **刷新页面** 生效（线上不做热更新） |
-| 保存失败 | 检查 token 是否有效、Open API 是否允许跨域、locale 是否正确 |
-| 普通用户会受影响吗 | 不会。`data-i18n-key` 是不可见属性，不装扩展或不开启关就完全无感 |
+| 现象                 | 原因 / 解决                                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| hover 没有弹窗       | ① 扩展未勾选「启用 Inspect」；② 该文案所在元素没有 `data-i18n-key`（页面侧未接入标记 / 该处是动态拼接文本） |
+| 弹窗显示「演示占位」 | 未配置 Open API Base，填上真实地址即可                                                                      |
+| 保存后页面没变       | 一期保存后需 **刷新页面** 生效（线上不做热更新）                                                            |
+| 保存失败             | 检查 token 是否有效、Open API 是否允许跨域、locale 是否正确                                                 |
+| 普通用户会受影响吗   | 不会。`data-i18n-key` 是不可见属性，不装扩展或不开启关就完全无感                                            |
 
 ---
 
 ## 七、一期边界（与二期的区分）
 
-| 能力 | 一期 | 二期 |
-|---|---|---|
-| hover 显示 key | ✅ | ✅ |
-| 改译文（影响所有引用） | ✅ | ✅ |
-| 拆 key（仅改本处） | ❌ | ✅ |
-| 自动提 MR | ❌ | ✅ |
-| 选人 + 飞书通知 | ❌ | ✅ |
-| 构建期 callsite 插件 | 不需要 | 需要 |
+| 能力                   | 一期   | 二期 |
+| ---------------------- | ------ | ---- |
+| hover 显示 key         | ✅     | ✅   |
+| 改译文（影响所有引用） | ✅     | ✅   |
+| 拆 key（仅改本处）     | ❌     | ✅   |
+| 自动提 MR              | ❌     | ✅   |
+| 选人 + 飞书通知        | ❌     | ✅   |
+| 构建期 callsite 插件   | 不需要 | 需要 |
 
 完整设计见 [i18n-inspector-方案.md](./i18n-inspector-方案.md)。
